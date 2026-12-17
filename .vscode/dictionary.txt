@@ -1,3 +1,4 @@
+archs
 bindir
 bsky
 buildsystems

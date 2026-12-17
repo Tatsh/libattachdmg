@@ -4,7 +4,7 @@ concurrency:
 jobs:
   smoke:
     name: 'Smoke test'
-    runs-on: '${{ matrix.os }}'
+    runs-on: 'macos-latest'
     steps:
       - uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         with:
@@ -28,12 +28,6 @@ jobs:
             echo 'TetherSmoke is still mounted after detach' >&2
             exit 1
           fi
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - 'macos-15-intel'
-          - 'macos-latest'
 name: 'Smoke tests'
 'on':
   pull_request:

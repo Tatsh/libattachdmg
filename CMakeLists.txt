@@ -35,7 +35,7 @@ if(APPLE)
     endif()
 
     # Packaging: the `package` target (or `cpack`) produces a downloadable ZIP of the installed
-    # library, header, and tools. CI sets CPACK_SYSTEM_NAME per architecture (x86_64, arm64).
+    # library, header, and tools. CI builds arm64 and x86_64 into one package named universal.
     set(CPACK_GENERATOR "ZIP")
     set(CPACK_PACKAGE_NAME "libtether")
     set(CPACK_VERBATIM_VARIABLES ON)

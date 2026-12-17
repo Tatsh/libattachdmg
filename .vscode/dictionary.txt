@@ -46,6 +46,7 @@ libsecurity
 libsonnet
 libtether
 libtether's
+lipo
 mainpage
 mandir
 mdfile

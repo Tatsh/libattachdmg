@@ -10,7 +10,7 @@
       "README.md",
       "package.json",
       "vcpkg.json",
-      "include/libtether.h"
+      "include/libattachdmg.h"
     ],
     "version_provider": "npm",
     "version_scheme": "semver"

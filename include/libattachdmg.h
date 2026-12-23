@@ -1,16 +1,16 @@
 /**
- * @file libtether.h
- * @brief Public interface of libtether: attach and detach macOS disk images.
+ * @file libattachdmg.h
+ * @brief Public interface of libattachdmg: attach and detach macOS disk images.
  *
- * libtether tethers a disk image to the running system: attach mounts it as a /dev/diskN device,
- * and detach unmounts and releases it again. It does only those two things — there is no creation
- * or format manipulation. It replicates what `hdiutil attach` and `hdiutil detach` do:
+ * libattachdmg attaches a disk image to the running system as a /dev/diskN device, and detaches
+ * the image by unmounting and releasing the device. It does not create images or manipulate
+ * formats. It replicates `hdiutil attach` and `hdiutil detach`:
  * - attach uses the private DiskImages.framework (`DIHLDiskImageAttach`);
  * - detach uses the public DiskArbitration.framework (unmount and eject of the whole disk),
  *   mirroring hdiutil's `unmount_and_eject` path.
  */
-#ifndef LIBTETHER_H
-#define LIBTETHER_H
+#ifndef LIBATTACHDMG_H
+#define LIBATTACHDMG_H
 
 #include <CoreFoundation/CoreFoundation.h>
 #include <stdbool.h>
@@ -19,14 +19,14 @@
 extern "C" {
 #endif
 
-/** @brief libtether version string (semver). */
-#define LIBTETHER_VERSION "0.0.1"
+/** @brief libattachdmg version string (semver). */
+#define LIBATTACHDMG_VERSION "0.0.1"
 
 /**
- * @brief Options controlling how teth_attach() mounts an image.
+ * @brief Options controlling how attach_dmg() mounts an image.
  *
  * Each field maps to an entry hdiutil sets in the DiskImages attach options dictionary. A NULL
- * options pointer passed to teth_attach() is treated as a read-only attach with verification
+ * options pointer passed to attach_dmg() is treated as a read-only attach with verification
  * enabled.
  */
 typedef struct {
@@ -34,7 +34,7 @@ typedef struct {
     bool skip_verify; /**< Set the `skip-verify` family of attach options. */
     bool verbose;     /**< Set the `verbose` attach option. */
     bool quiet;       /**< Set the `quiet` attach option. */
-} teth_attach_options;
+} dmg_attach_options;
 
 /**
  * @brief Attach (mount) the disk image at @p image_path.
@@ -54,11 +54,11 @@ typedef struct {
  *         for local errors (-2 invalid path, -3 DiskImages framework load failure).
  * @note On success the DiskImages framework is left loaded for the lifetime of the process so that
  *       the attached device outlives this call.
- * @sa teth_detach(), teth_print_attach_results()
+ * @sa detach_dmg(), dmg_print_attach_results()
  */
-int teth_attach(const char *image_path,
-                const teth_attach_options *opts,
-                CFDictionaryRef *out_results);
+int attach_dmg(const char *image_path,
+               const dmg_attach_options *opts,
+               CFDictionaryRef *out_results);
 
 /**
  * @brief Print the `system-entities` of an attach result to stdout.
@@ -67,11 +67,11 @@ int teth_attach(const char *image_path,
  * the spirit of `hdiutil attach` output. Entities without a mount point (for example a whole-disk
  * partition scheme) print an empty mount-point field.
  *
- * @param results An attach result dictionary as produced by teth_attach(). Passing NULL is a
+ * @param results An attach result dictionary as produced by attach_dmg(). Passing NULL is a
  *                no-op.
- * @sa teth_attach()
+ * @sa attach_dmg()
  */
-void teth_print_attach_results(CFDictionaryRef results);
+void dmg_print_attach_results(CFDictionaryRef results);
 
 /**
  * @brief Detach (unmount and eject) a previously attached image.
@@ -89,12 +89,12 @@ void teth_print_attach_results(CFDictionaryRef results);
  * @return 0 on success; a non-zero `DADissenter` status on unmount/eject failure; or a negative
  *         value for local errors (-2 unparseable target, -3 DiskArbitration session-create
  *         failure).
- * @sa teth_attach()
+ * @sa attach_dmg()
  */
-int teth_detach(const char *dev_or_mount, bool force, double timeout_seconds);
+int detach_dmg(const char *dev_or_mount, bool force, double timeout_seconds);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif /* LIBTETHER_H */
+#endif /* LIBATTACHDMG_H */

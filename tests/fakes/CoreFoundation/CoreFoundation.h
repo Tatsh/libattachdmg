@@ -1,5 +1,5 @@
 // Fake <CoreFoundation/CoreFoundation.h> for off-platform (Linux) test builds. Declares only the
-// CoreFoundation surface libtether uses; the functions are intercepted at link time with
+// CoreFoundation surface libattachdmg uses; the functions are intercepted at link time with
 // -Wl,--wrap and implemented in tests/mocks.c. Data symbols (kCFAllocatorDefault, kCFBooleanTrue,
 // ...) cannot be wrapped, so they are defined in tests/mocks.c and declared extern here.
 #ifndef FAKE_COREFOUNDATION_H

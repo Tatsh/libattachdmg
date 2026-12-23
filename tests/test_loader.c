@@ -23,7 +23,7 @@ static OSStatus fake_attach(CFDictionaryRef options, void *cb, void *ctx, CFDict
 
 static void test_loader_null_api_with_err(void **state) {
     (void)state;
-    teth_mock_reset();
+    dmg_mock_reset();
     const char *err = NULL;
     assert_int_equal(diskimages_loader_init(NULL, &err), -1);
     assert_non_null(err);
@@ -31,13 +31,13 @@ static void test_loader_null_api_with_err(void **state) {
 
 static void test_loader_null_api_no_err(void **state) {
     (void)state;
-    teth_mock_reset();
+    dmg_mock_reset();
     assert_int_equal(diskimages_loader_init(NULL, NULL), -1);
 }
 
 static void test_loader_bundle_url_fails(void **state) {
     (void)state;
-    teth_mock_reset();
+    dmg_mock_reset();
     g_mock.bundle_by_id = NULL;
     g_mock.url_null = 1; // CFURLCreateWithFileSystemPath returns NULL, so no bundle
     diskimages_api api;
@@ -48,8 +48,8 @@ static void test_loader_bundle_url_fails(void **state) {
 
 static void test_loader_symbol_missing(void **state) {
     (void)state;
-    teth_mock_reset();
-    g_mock.bundle_by_id = TETH_FAKE_BUNDLE;
+    dmg_mock_reset();
+    g_mock.bundle_by_id = DMG_FAKE_BUNDLE;
     g_mock.attach_fn = NULL; // DIHLDiskImageAttach not found -> dispose and fail
     diskimages_api api;
     const char *err = NULL;
@@ -59,8 +59,8 @@ static void test_loader_symbol_missing(void **state) {
 
 static void test_loader_success_runs_initialize(void **state) {
     (void)state;
-    teth_mock_reset();
-    g_mock.bundle_by_id = TETH_FAKE_BUNDLE;
+    dmg_mock_reset();
+    g_mock.bundle_by_id = DMG_FAKE_BUNDLE;
     g_mock.attach_fn = (void *)fake_attach;
     g_mock.init_fn = (void *)fake_init; // present, so DIInitialize is called
     diskimages_api api;
@@ -72,16 +72,16 @@ static void test_loader_success_runs_initialize(void **state) {
 
 static void test_loader_dispose_null(void **state) {
     (void)state;
-    teth_mock_reset();
+    dmg_mock_reset();
     diskimages_loader_dispose(NULL); // safe no-op
 }
 
 static void test_loader_dispose_releases(void **state) {
     (void)state;
-    teth_mock_reset();
+    dmg_mock_reset();
     diskimages_api api;
     memset(&api, 0, sizeof api);
-    api.bundle = (CFBundleRef)TETH_FAKE_BUNDLE;
+    api.bundle = (CFBundleRef)DMG_FAKE_BUNDLE;
     api.DIDeinitialize = fake_deinit; // present, so DIDeinitialize is called
     diskimages_loader_dispose(&api);
 }

@@ -1,4 +1,5 @@
 archs
+attachdmg
 bindir
 bsky
 buildsystems
@@ -40,13 +41,14 @@ jinja
 jsonnet
 jsonschema
 lckd
+libattachdmg
+libattachdmg's
 libc
 libcmocka
 libera
 libsecurity
 libsonnet
 libtether
-libtether's
 lipo
 mainpage
 mandir

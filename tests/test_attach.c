@@ -1,8 +1,8 @@
-// Tests for teth_attach(): local error paths, the skip-verify option, the DiskImages-failure path,
+// Tests for attach_dmg(): local error paths, the skip-verify option, the DiskImages-failure path,
 // and the success path (with and without an out-parameter).
 #include "mocks.h"
 
-#include <libtether.h>
+#include <libattachdmg.h>
 
 // Stand-in DIHLDiskImageAttach symbols resolved from the bundle by the mock loader.
 static OSStatus fake_attach_ok(CFDictionaryRef options, void *cb, void *ctx, CFDictionaryRef *out) {
@@ -10,7 +10,7 @@ static OSStatus fake_attach_ok(CFDictionaryRef options, void *cb, void *ctx, CFD
     (void)cb;
     (void)ctx;
     if (out != NULL) {
-        *out = (CFDictionaryRef)TETH_FAKE_DICT;
+        *out = (CFDictionaryRef)DMG_FAKE_DICT;
     }
     return 0;
 }
@@ -21,68 +21,68 @@ fake_attach_fail(CFDictionaryRef options, void *cb, void *ctx, CFDictionaryRef *
     (void)cb;
     (void)ctx;
     if (out != NULL) {
-        *out = (CFDictionaryRef)TETH_FAKE_DICT;
+        *out = (CFDictionaryRef)DMG_FAKE_DICT;
     }
     return 1;
 }
 
 static void test_attach_null_path(void **state) {
     (void)state;
-    teth_mock_reset();
-    assert_int_equal(teth_attach(NULL, NULL, NULL), -2);
+    dmg_mock_reset();
+    assert_int_equal(attach_dmg(NULL, NULL, NULL), -2);
 }
 
 static void test_attach_empty_path(void **state) {
     (void)state;
-    teth_mock_reset();
-    assert_int_equal(teth_attach("", NULL, NULL), -2);
+    dmg_mock_reset();
+    assert_int_equal(attach_dmg("", NULL, NULL), -2);
 }
 
 static void test_attach_framework_load_fails(void **state) {
     (void)state;
-    teth_mock_reset();
+    dmg_mock_reset();
     g_mock.bundle_by_id = NULL;
     g_mock.bundle_create = NULL;
-    assert_int_equal(teth_attach("/tmp", NULL, NULL), -3);
+    assert_int_equal(attach_dmg("/tmp", NULL, NULL), -3);
 }
 
 static void test_attach_success(void **state) {
     (void)state;
-    teth_mock_reset();
-    g_mock.bundle_by_id = TETH_FAKE_BUNDLE;
+    dmg_mock_reset();
+    g_mock.bundle_by_id = DMG_FAKE_BUNDLE;
     g_mock.attach_fn = (void *)fake_attach_ok;
 
     CFDictionaryRef results = NULL;
-    assert_int_equal(teth_attach("/tmp", NULL, &results), 0);
+    assert_int_equal(attach_dmg("/tmp", NULL, &results), 0);
     assert_non_null((void *)results);
 }
 
 static void test_attach_success_null_out(void **state) {
     (void)state;
-    teth_mock_reset();
-    g_mock.bundle_by_id = TETH_FAKE_BUNDLE;
+    dmg_mock_reset();
+    g_mock.bundle_by_id = DMG_FAKE_BUNDLE;
     g_mock.attach_fn = (void *)fake_attach_ok;
-    // No out-parameter: teth_attach must release the result itself.
-    assert_int_equal(teth_attach("/tmp", NULL, NULL), 0);
+    // No out-parameter: attach_dmg must release the result itself.
+    assert_int_equal(attach_dmg("/tmp", NULL, NULL), 0);
 }
 
 static void test_attach_skip_verify(void **state) {
     (void)state;
-    teth_mock_reset();
-    g_mock.bundle_by_id = TETH_FAKE_BUNDLE;
+    dmg_mock_reset();
+    g_mock.bundle_by_id = DMG_FAKE_BUNDLE;
     g_mock.attach_fn = (void *)fake_attach_ok;
-    teth_attach_options opts = {.skip_verify = true, .verbose = true, .quiet = true};
-    assert_int_equal(teth_attach("/tmp", &opts, NULL), 0);
+    dmg_attach_options opts = {.skip_verify = true, .verbose = true, .quiet = true};
+    assert_int_equal(attach_dmg("/tmp", &opts, NULL), 0);
 }
 
 static void test_attach_diskimages_failure(void **state) {
     (void)state;
-    teth_mock_reset();
-    g_mock.bundle_by_id = TETH_FAKE_BUNDLE;
+    dmg_mock_reset();
+    g_mock.bundle_by_id = DMG_FAKE_BUNDLE;
     g_mock.attach_fn = (void *)fake_attach_fail;
 
     CFDictionaryRef results = NULL;
-    assert_int_equal(teth_attach("/tmp", NULL, &results), 1);
+    assert_int_equal(attach_dmg("/tmp", NULL, &results), 1);
     assert_null((void *)results);
 }
 

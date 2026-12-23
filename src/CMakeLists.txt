@@ -1,4 +1,4 @@
-# libtether - the attach/detach library (always built).
+# libattachdmg - the attach/detach library (always built).
 
 # ---------------------------------------------------------------------------
 # Required public frameworks. find_library locates these in the SDK.
@@ -24,22 +24,22 @@ else()
     message(STATUS "Found DiskImages.framework: ${DISKIMAGES_FRAMEWORK}")
 endif()
 
-add_library(tether STATIC
-    teth_attach.c
-    teth_detach.c
+add_library(attachdmg STATIC
+    attach_dmg.c
+    detach_dmg.c
     diskimages_private.c)
 
 # Public headers live one level up, in ../include.
-target_include_directories(tether PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_include_directories(attachdmg PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../include)
 
-target_link_libraries(tether PUBLIC
+target_link_libraries(attachdmg PUBLIC
     ${CORE_FOUNDATION_FRAMEWORK}
     ${DISK_ARBITRATION_FRAMEWORK}
     ${IOKIT_FRAMEWORK})
 
 # Install the static library, its public header (from ../include), and the section 3 manpage.
-install(TARGETS tether ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../include/libtether.h
+install(TARGETS attachdmg ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../include/libattachdmg.h
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../man/libtether.h.3
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../man/libattachdmg.h.3
     DESTINATION ${CMAKE_INSTALL_MANDIR}/man3)

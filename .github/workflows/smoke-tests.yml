@@ -14,18 +14,18 @@ jobs:
           cmake -S . -B build -DBUILD_TOOLS=ON -DCMAKE_BUILD_TYPE=Release
           cmake --build build
       - name: 'Create a test disk image'
-        run: 'hdiutil create -size 16m -fs HFS+ -volname TetherSmoke -ov /tmp/tether-smoke.dmg'
+        run: 'hdiutil create -size 16m -fs HFS+ -volname AttachDmgSmoke -ov /tmp/attachdmg-smoke.dmg'
       - name: 'Attach with attach-dmg'
         run: |
           set -eux
-          ./build/tools/attach-dmg /tmp/tether-smoke.dmg
-          test -d /Volumes/TetherSmoke
+          ./build/tools/attach-dmg /tmp/attachdmg-smoke.dmg
+          test -d /Volumes/AttachDmgSmoke
       - name: 'Detach with detach-dmg'
         run: |
           set -eux
-          ./build/tools/detach-dmg /Volumes/TetherSmoke
-          if [ -d /Volumes/TetherSmoke ]; then
-            echo 'TetherSmoke is still mounted after detach' >&2
+          ./build/tools/detach-dmg /Volumes/AttachDmgSmoke
+          if [ -d /Volumes/AttachDmgSmoke ]; then
+            echo 'AttachDmgSmoke is still mounted after detach' >&2
             exit 1
           fi
 name: 'Smoke tests'

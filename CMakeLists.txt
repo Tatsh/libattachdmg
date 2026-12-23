@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(tether VERSION 0.0.1 LANGUAGES C)
+project(attachdmg VERSION 0.0.1 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -24,7 +24,7 @@ option(BUILD_DOCS "Build the Doxygen documentation" OFF)
 # do not, so a non-Apple configure is allowed when BUILD_TESTS or BUILD_DOCS is on.
 # ---------------------------------------------------------------------------
 if(NOT APPLE AND NOT BUILD_TESTS AND NOT BUILD_DOCS)
-    message(FATAL_ERROR "libtether targets macOS only (requires DiskArbitration and the private DiskImages.framework). Configure with -DBUILD_TESTS=ON or -DBUILD_DOCS=ON to build off-platform.")
+    message(FATAL_ERROR "libattachdmg targets macOS only (requires DiskArbitration and the private DiskImages.framework). Configure with -DBUILD_TESTS=ON or -DBUILD_DOCS=ON to build off-platform.")
 endif()
 
 # The library (and optional tools) only build on macOS.
@@ -37,7 +37,7 @@ if(APPLE)
     # Packaging: the `package` target (or `cpack`) produces a downloadable ZIP of the installed
     # library, header, and tools. CI builds arm64 and x86_64 into one package named universal.
     set(CPACK_GENERATOR "ZIP")
-    set(CPACK_PACKAGE_NAME "libtether")
+    set(CPACK_PACKAGE_NAME "libattachdmg")
     set(CPACK_VERBATIM_VARIABLES ON)
     include(CPack)
 endif()

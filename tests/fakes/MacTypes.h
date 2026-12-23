@@ -1,5 +1,5 @@
 // Fake <MacTypes.h> for off-platform (Linux) test builds. Provides only the few Apple scalar types
-// libtether uses, so the production sources compile without the macOS SDK.
+// libattachdmg uses, so the production sources compile without the macOS SDK.
 #ifndef FAKE_MACTYPES_H
 #define FAKE_MACTYPES_H
 

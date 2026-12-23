@@ -6,7 +6,7 @@
 // Works for any DiskImages-supported format (.dmg, .sparseimage, .sparsebundle, .iso/.cdr, etc.),
 // not just .dmg.
 //
-#include "libtether.h"
+#include "libattachdmg.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -18,7 +18,7 @@ static void usage(const char *argv0) {
 }
 
 int main(int argc, char **argv) {
-    teth_attach_options opts = {.read_only = true};
+    dmg_attach_options opts = {.read_only = true};
     const char *image = NULL;
 
     for (int i = 1; i < argc; ++i) {
@@ -54,12 +54,12 @@ int main(int argc, char **argv) {
     }
 
     CFDictionaryRef results = NULL;
-    int status = teth_attach(image, &opts, &results);
+    int status = attach_dmg(image, &opts, &results);
     if (status != 0) {
         return (status > 0 && status < 256) ? status : 1;
     }
 
-    teth_print_attach_results(results);
+    dmg_print_attach_results(results);
     if (results) {
         CFRelease(results);
     }

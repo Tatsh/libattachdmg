@@ -1,5 +1,5 @@
 // Fake <DiskArbitration/DiskArbitration.h> for off-platform (Linux) test builds. Declares only the
-// DiskArbitration surface libtether uses; functions are intercepted with -Wl,--wrap and
+// DiskArbitration surface libattachdmg uses; functions are intercepted with -Wl,--wrap and
 // implemented in tests/mocks.c.
 #ifndef FAKE_DISKARBITRATION_H
 #define FAKE_DISKARBITRATION_H

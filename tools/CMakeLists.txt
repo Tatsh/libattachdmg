@@ -1,13 +1,13 @@
 # Command-line tools (built only when BUILD_TOOLS=ON; included from the root).
 #
-# They link libtether, which transitively provides its public include directory
+# They link libattachdmg, which transitively provides its public include directory
 # and framework dependencies, so no extra include/link setup is needed here.
 
 add_executable(attach-dmg attach_dmg.c)
-target_link_libraries(attach-dmg PRIVATE tether)
+target_link_libraries(attach-dmg PRIVATE attachdmg)
 
 add_executable(detach-dmg detach_dmg.c)
-target_link_libraries(detach-dmg PRIVATE tether)
+target_link_libraries(detach-dmg PRIVATE attachdmg)
 
 install(TARGETS attach-dmg detach-dmg
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

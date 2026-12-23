@@ -1,5 +1,5 @@
 // cmocka __wrap_ implementations of the CoreFoundation, DiskArbitration, and statfs functions the
-// libtether sources call, plus the CoreFoundation data symbols (which cannot be wrapped). Most
+// libattachdmg sources call, plus the CoreFoundation data symbols (which cannot be wrapped). Most
 // behaviour is driven by g_mock (reset per test); the sequenced print-path calls use cmocka
 // will_return(). The CMake test target adds -Wl,--wrap for each function below.
 #include "mocks.h"
@@ -18,9 +18,9 @@ const CFDictionaryKeyCallBacks kCFTypeDictionaryKeyCallBacks = {0};
 const CFDictionaryValueCallBacks kCFTypeDictionaryValueCallBacks = {0};
 const CFRunLoopMode kCFRunLoopDefaultMode = (CFRunLoopMode) "kCFRunLoopDefaultMode";
 
-teth_mock_state g_mock;
+dmg_mock_state g_mock;
 
-void teth_mock_reset(void) {
+void dmg_mock_reset(void) {
     memset(&g_mock, 0, sizeof g_mock);
     g_mock.unmount_fire = 1;
     g_mock.eject_fire = 1;
@@ -51,11 +51,11 @@ CFTypeID __wrap_CFGetTypeID(CFTypeRef cf) {
 }
 
 CFTypeID __wrap_CFArrayGetTypeID(void) {
-    return TETH_ARRAY_TYPE_ID;
+    return DMG_ARRAY_TYPE_ID;
 }
 
 CFTypeID __wrap_CFDictionaryGetTypeID(void) {
-    return TETH_DICT_TYPE_ID;
+    return DMG_DICT_TYPE_ID;
 }
 
 CFMutableDictionaryRef
@@ -67,7 +67,7 @@ __wrap_CFDictionaryCreateMutable(CFAllocatorRef allocator,
     (void)capacity;
     (void)keyCallBacks;
     (void)valueCallBacks;
-    return (CFMutableDictionaryRef)TETH_FAKE_DICT;
+    return (CFMutableDictionaryRef)DMG_FAKE_DICT;
 }
 
 void __wrap_CFDictionarySetValue(CFMutableDictionaryRef dict, const void *key, const void *value) {
@@ -96,7 +96,7 @@ const void *__wrap_CFArrayGetValueAtIndex(CFArrayRef array, CFIndex idx) {
 Boolean
 __wrap_CFStringGetCString(CFStringRef s, char *buffer, CFIndex bufferSize, CFStringEncoding enc) {
     (void)enc;
-    if (s == NULL || s == TETH_FAKE_BADSTR || bufferSize <= 0) {
+    if (s == NULL || s == DMG_FAKE_BADSTR || bufferSize <= 0) {
         return 0;
     }
     const char *str = (const char *)s;
@@ -116,7 +116,7 @@ CFURLRef __wrap_CFURLCreateFromFileSystemRepresentation(CFAllocatorRef allocator
     (void)buffer;
     (void)bufLen;
     (void)isDirectory;
-    return (CFURLRef)TETH_FAKE_URL;
+    return (CFURLRef)DMG_FAKE_URL;
 }
 
 CFURLRef __wrap_CFURLCreateWithFileSystemPath(CFAllocatorRef allocator,
@@ -127,7 +127,7 @@ CFURLRef __wrap_CFURLCreateWithFileSystemPath(CFAllocatorRef allocator,
     (void)filePath;
     (void)pathStyle;
     (void)isDirectory;
-    return g_mock.url_null ? NULL : (CFURLRef)TETH_FAKE_URL;
+    return g_mock.url_null ? NULL : (CFURLRef)DMG_FAKE_URL;
 }
 
 CFBundleRef __wrap_CFBundleGetBundleWithIdentifier(CFStringRef bundleID) {
@@ -184,7 +184,7 @@ void __wrap_CFRunLoopStop(CFRunLoopRef rl) {
 // --- DiskArbitration ----------------------------------------------------------------------------
 DASessionRef __wrap_DASessionCreate(CFAllocatorRef allocator) {
     (void)allocator;
-    return g_mock.session_null ? NULL : (DASessionRef)TETH_FAKE_SESSION;
+    return g_mock.session_null ? NULL : (DASessionRef)DMG_FAKE_SESSION;
 }
 
 void __wrap_DASessionScheduleWithRunLoop(DASessionRef session,
@@ -208,12 +208,12 @@ __wrap_DADiskCreateFromBSDName(CFAllocatorRef allocator, DASessionRef session, c
     (void)allocator;
     (void)session;
     check_expected(name);
-    return g_mock.disk_create_null ? NULL : (DADiskRef)TETH_FAKE_DISK;
+    return g_mock.disk_create_null ? NULL : (DADiskRef)DMG_FAKE_DISK;
 }
 
 DADiskRef __wrap_DADiskCopyWholeDisk(DADiskRef disk) {
     (void)disk;
-    return (DADiskRef)TETH_FAKE_WHOLE;
+    return (DADiskRef)DMG_FAKE_WHOLE;
 }
 
 void __wrap_DADiskUnmount(DADiskRef disk,

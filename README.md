@@ -1,16 +1,16 @@
-# libtether — native `hdiutil attach` / `detach` equivalents
+# libattachdmg — native `hdiutil attach` / `detach` equivalents
 
 <!-- WISWA-GENERATED-README:START -->
 
 [![C](https://img.shields.io/badge/C-00599C?logo=c)](<https://en.wikipedia.org/wiki/C_(programming_language)>)
-[![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Tatsh/libtether)](https://github.com/Tatsh/libtether/tags)
-[![License](https://img.shields.io/github/license/Tatsh/libtether)](https://github.com/Tatsh/libtether/blob/master/LICENSE.txt)
-[![GitHub commits since latest release (by SemVer including pre-releases)](https://img.shields.io/github/commits-since/Tatsh/libtether/v0.0.1/master)](https://github.com/Tatsh/libtether/compare/v0.0.1...master)
-[![CodeQL](https://github.com/Tatsh/libtether/actions/workflows/codeql.yml/badge.svg)](https://github.com/Tatsh/libtether/actions/workflows/codeql.yml)
+[![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Tatsh/libattachdmg)](https://github.com/Tatsh/libattachdmg/tags)
+[![License](https://img.shields.io/github/license/Tatsh/libattachdmg)](https://github.com/Tatsh/libattachdmg/blob/master/LICENSE.txt)
+[![GitHub commits since latest release (by SemVer including pre-releases)](https://img.shields.io/github/commits-since/Tatsh/libattachdmg/v0.0.1/master)](https://github.com/Tatsh/libattachdmg/compare/v0.0.1...master)
+[![CodeQL](https://github.com/Tatsh/libattachdmg/actions/workflows/codeql.yml/badge.svg)](https://github.com/Tatsh/libattachdmg/actions/workflows/codeql.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-enabled-blue?logo=dependabot)](https://github.com/dependabot)
-[![GitHub Pages](https://github.com/Tatsh/libtether/actions/workflows/pages.yml/badge.svg)](https://tatsh.github.io/libtether/)
-[![Stargazers](https://img.shields.io/github/stars/Tatsh/libtether?logo=github&style=flat)](https://github.com/Tatsh/libtether/stargazers)
-[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/Tatsh/libtether/master.svg)](https://results.pre-commit.ci/latest/github/Tatsh/libtether/master)
+[![GitHub Pages](https://github.com/Tatsh/libattachdmg/actions/workflows/pages.yml/badge.svg)](https://tatsh.github.io/libattachdmg/)
+[![Stargazers](https://img.shields.io/github/stars/Tatsh/libattachdmg?logo=github&style=flat)](https://github.com/Tatsh/libattachdmg/stargazers)
+[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/Tatsh/libattachdmg/master.svg)](https://results.pre-commit.ci/latest/github/Tatsh/libattachdmg/master)
 [![CMake](https://img.shields.io/badge/CMake-6E6E6E?logo=cmake)](https://cmake.org/)
 [![Prettier](https://img.shields.io/badge/Prettier-black?logo=prettier)](https://prettier.io/)
 
@@ -22,13 +22,12 @@
 
 <!-- WISWA-GENERATED-README:STOP -->
 
-A small C library (`libtether`) plus two CLIs — **`attach-dmg`** and **`detach-dmg`** —
+A small C library (`libattachdmg`) plus two CLIs — **`attach-dmg`** and **`detach-dmg`** —
 that mount and unmount disk images the same way `hdiutil` does, by calling the
 same underlying macOS APIs.
 
-> _Named for what it does: it tethers a disk image to the running system. Attach mounts the image
-> as a `/dev/diskN` device; detach unmounts and releases it. That is the whole library — a tether
-> you fasten and cast off, with no image creation or format manipulation._
+> Attach mounts the image as a `/dev/diskN` device. Detach unmounts and releases the device. The
+> library does not create images or manipulate formats.
 >
 > **macOS only.** This depends on `DiskArbitration.framework`, `CoreFoundation`,
 > `IOKit`, and the **private** `DiskImages.framework`. The CMake build hard-fails
@@ -136,7 +135,7 @@ cmake -S . -B build
 cmake --build build
 ```
 
-By default this builds only the library, `build/libtether.a`. The `attach-dmg` and
+By default this builds only the library, `build/libattachdmg.a`. The `attach-dmg` and
 `detach-dmg` CLIs are **optional** — enable them with `-DBUILD_TOOLS=ON`:
 
 ```sh
@@ -167,15 +166,15 @@ which additionally produces `build/attach-dmg` and `build/detach-dmg`.
 native/
 ├── CMakeLists.txt              # project, options, add_subdirectory(src/tools)
 ├── include/
-│   └── libtether.h             # public library API
+│   └── libattachdmg.h          # public library API
 ├── man/
-│   ├── libtether.h.3           # library API man page
+│   ├── libattachdmg.h.3        # library API man page
 │   ├── attach-dmg.1            # attach-dmg CLI man page
 │   └── detach-dmg.1            # detach-dmg CLI man page
 ├── src/
-│   ├── CMakeLists.txt           # builds libtether (always)
-│   ├── teth_attach.c            # attach via DIHLDiskImageAttach
-│   ├── teth_detach.c            # detach via DiskArbitration unmount+eject
+│   ├── CMakeLists.txt           # builds libattachdmg (always)
+│   ├── attach_dmg.c             # attach via DIHLDiskImageAttach
+│   ├── detach_dmg.c             # detach via DiskArbitration unmount+eject
 │   ├── diskimages_private.h    # reverse-engineered private DiskImages decls
 │   └── diskimages_private.c     # CFBundle loader for DiskImages.framework
 └── tools/

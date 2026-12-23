@@ -1,11 +1,11 @@
 //
-// teth_detach.c - detach (unmount and eject) a disk image via DiskArbitration.
+// detach_dmg.c - detach (unmount and eject) a disk image via DiskArbitration.
 //
 // Mirrors hdiutil's detach path (process_detach_deventry -> unmount_and_eject): resolve the target
 // to its WHOLE disk, DADiskUnmount(...Whole...), then DADiskEject. Ejecting the whole disk of an
 // attached image tears the image down, which is the "detach" / umount-equivalent the CLI promises.
 //
-#include "libtether.h"
+#include "libattachdmg.h"
 
 #include <DiskArbitration/DiskArbitration.h>
 #include <stdio.h>
@@ -108,7 +108,7 @@ static int resolve_bsd_name(const char *arg, char *out, size_t out_len) {
     return -1;
 }
 
-int teth_detach(const char *dev_or_mount, bool force, double timeout_seconds) {
+int detach_dmg(const char *dev_or_mount, bool force, double timeout_seconds) {
     char bsd[MNAMELEN];
     if (resolve_bsd_name(dev_or_mount, bsd, sizeof bsd) != 0) {
         fprintf(

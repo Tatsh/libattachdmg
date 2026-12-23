@@ -3,12 +3,12 @@
     "cmocka"
   ],
   "description": "Programmatically attach a DMG without a hdiutil subprocess.",
-  "documentation": "https://libtether.readthedocs.org",
-  "homepage": "https://tatsh.github.io/libtether/",
+  "documentation": "https://libattachdmg.readthedocs.org",
+  "homepage": "https://tatsh.github.io/libattachdmg/",
   "license": "MIT",
   "maintainers": [
     "Andrew Udvare <audvare@gmail.com>"
   ],
-  "name": "libtether",
+  "name": "libattachdmg",
   "version": "0.0.1"
 }

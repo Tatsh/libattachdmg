@@ -50,8 +50,8 @@ endforeach()
 
 # Library sources under test, compiled into each test executable alongside mocks.c.
 set(under_test
-    ${CMAKE_CURRENT_SOURCE_DIR}/../src/teth_attach.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../src/teth_detach.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../src/attach_dmg.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../src/detach_dmg.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../src/diskimages_private.c
     ${CMAKE_CURRENT_SOURCE_DIR}/mocks.c)
 

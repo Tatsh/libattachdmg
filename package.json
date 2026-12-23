@@ -51,7 +51,7 @@
     "prettier-plugin-toml": "^4.1.0"
   },
   "files": ["LICENSE.txt", "README.md"],
-  "homepage": "https://tatsh.github.io/libtether/",
+  "homepage": "https://tatsh.github.io/libattachdmg/",
   "keywords": ["dmg", "disk image", "diskarbitration", "diskimages", "hdiutil", "macos"],
   "license": "MIT",
   "markdownlint-cli2": {
@@ -74,7 +74,7 @@
     "noBanner": true,
     "showFound": true
   },
-  "name": "libtether",
+  "name": "libattachdmg",
   "packageManager": "yarn@4.19.0",
   "prettier": {
     "endOfLine": "lf",
@@ -112,7 +112,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Tatsh/libtether.git"
+    "url": "git+https://github.com/Tatsh/libattachdmg.git"
   },
   "scripts": {
     "build": "cmake --preset=default -DBUILD_DOCS=ON && cmake --build build",

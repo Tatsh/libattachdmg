@@ -6,7 +6,7 @@
 // Accepts a BSD name ("disk4"), a /dev path ("/dev/disk4s1"), or a mount point ("/Volumes/Foo");
 // always operates on the whole disk.
 //
-#include "libtether.h"
+#include "libattachdmg.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -51,7 +51,7 @@ int main(int argc, char **argv) {
         return 2;
     }
 
-    int status = teth_detach(target, force, timeout);
+    int status = detach_dmg(target, force, timeout);
     if (status != 0) {
         return (status > 0 && status < 256) ? status : 1;
     }

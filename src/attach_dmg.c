@@ -1,12 +1,12 @@
 //
-// teth_attach.c - attach (mount) a disk image via the private DiskImages.framework.
+// attach_dmg.c - attach (mount) a disk image via the private DiskImages.framework.
 //
 // Mirrors hdiutil's attach path: build a CFDictionary of options keyed exactly as hdiutil does
 // ("main-url", "read-only", "agent" == "framework", ...) and call
 // DIHLDiskImageAttach(options, NULL, NULL, &results).
 //
 #include "diskimages_private.h"
-#include "libtether.h"
+#include "libattachdmg.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -32,10 +32,10 @@ static void dict_set_bool(CFMutableDictionaryRef dict, CFStringRef key, bool val
     CFDictionarySetValue(dict, key, value ? kCFBooleanTrue : kCFBooleanFalse);
 }
 
-int teth_attach(const char *image_path,
-                const teth_attach_options *opts,
-                CFDictionaryRef *out_results) {
-    teth_attach_options defaults = {.read_only = true};
+int attach_dmg(const char *image_path,
+               const dmg_attach_options *opts,
+               CFDictionaryRef *out_results) {
+    dmg_attach_options defaults = {.read_only = true};
     if (opts == NULL) {
         opts = &defaults;
     }
@@ -108,7 +108,7 @@ static const char *cf_string_to_c(CFStringRef s, char *buf, size_t buflen) {
     return NULL;
 }
 
-void teth_print_attach_results(CFDictionaryRef results) {
+void dmg_print_attach_results(CFDictionaryRef results) {
     if (results == NULL) {
         return;
     }

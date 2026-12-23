@@ -71,8 +71,9 @@ The signature was recovered from three independent sources that all agree:
    Note `inStatusProc` is plain `void *` in Apple's header, `DIInitialize` returns
    `int`, and `DIDeinitialize` returns `void`.
 
-We declare these ourselves in [`src/diskimages_private.h`](src/diskimages_private.h)
-and resolve them at runtime via `CFBundle` (see below).
+This project declares these functions in
+[`src/diskimages_private.h`](src/diskimages_private.h). It resolves them at runtime via
+`CFBundle` (see below).
 
 #### Options dictionary (keys verified verbatim in `hdiutil`'s strings)
 
@@ -99,9 +100,9 @@ each describing one attached node:
 ### Why `CFBundle` instead of linking `-framework DiskImages`
 
 On current macOS, private frameworks live in the **dyld shared cache** with no
-on-disk `.tbd` stub, so link-time `-framework DiskImages` typically fails. We
-therefore resolve the needed symbols (`DIInitialize`, `DIDeinitialize`,
-`DIHLDiskImageAttach`) at runtime — using **`CFBundle`**, exactly as Apple's own
+on-disk `.tbd` stub, so link-time `-framework DiskImages` typically fails. This
+project therefore resolves the needed symbols (`DIInitialize`, `DIDeinitialize`, and
+`DIHLDiskImageAttach`) at runtime with **`CFBundle`**, exactly as Apple's
 `libsecurity_filevault` (`FVDIHLInterface.cpp`) does:
 
 ```c
@@ -113,11 +114,10 @@ fp = (_dihlDiskImageAttachProc *)
      CFBundleGetFunctionPointerForName(bundle, CFSTR("DIHLDiskImageAttach"));
 ```
 
-We also try `CFBundleGetBundleWithIdentifier(CFSTR("com.apple.DiskImagesFramework"))`
-first (that bundle identifier is present in hdiutil's strings). This needs no
-private headers or SDK stubs. (`hdiutil` itself _hard-links_ DiskImages — which is
-why its import table lists the `_DIHL*` symbols directly — but we can't hard-link
-without a stub.)
+It first tries `CFBundleGetBundleWithIdentifier(CFSTR("com.apple.DiskImagesFramework"))`
+(the bundle identifier is present in hdiutil's strings). This approach does not need
+private headers or SDK stubs. `hdiutil` itself _hard-links_ DiskImages, and its import
+table lists the `_DIHL*` symbols directly. This project cannot hard-link without a stub.
 
 ## Supported image formats
 
@@ -130,66 +130,64 @@ framework sniffs the format itself.
 ## Build
 
 ```sh
-cd native
 cmake -S . -B build
 cmake --build build
 ```
 
-By default this builds only the library, `build/libattachdmg.a`. The `attach-dmg` and
-`detach-dmg` CLIs are **optional** — enable them with `-DBUILD_TOOLS=ON`:
+By default this builds only the library, `build/src/libattachdmg.a`. The `attach-dmg` and
+`detach-dmg` CLIs are **optional**. Enable them with `-DBUILD_TOOLS=ON`:
 
 ```sh
 cmake -S . -B build -DBUILD_TOOLS=ON
 cmake --build build
 ```
 
-which additionally produces `build/attach-dmg` and `build/detach-dmg`.
+This additionally produces `build/tools/attach-dmg` and `build/tools/detach-dmg`.
 
 ## Usage
 
 ```sh
 # Attach (mount). Prints one line per attached entity: dev-entry, hint, mount-point.
-./attach-dmg /path/to/Image.dmg
-./attach-dmg -readwrite /path/to/Image.sparseimage
-./attach-dmg -noverify -quiet /path/to/Image.dmg
+./build/tools/attach-dmg /path/to/Image.dmg
+./build/tools/attach-dmg -readwrite /path/to/Image.sparseimage
+./build/tools/attach-dmg -noverify -quiet /path/to/Image.dmg
 
 # Detach (unmount + eject the whole disk). Accepts a BSD name, /dev path, or mount point.
-./detach-dmg disk4
-./detach-dmg /dev/disk4s1
-./detach-dmg /Volumes/Foo
-./detach-dmg -force -timeout 60 disk4
+./build/tools/detach-dmg disk4
+./build/tools/detach-dmg /dev/disk4s1
+./build/tools/detach-dmg /Volumes/Foo
+./build/tools/detach-dmg -force -timeout 60 disk4
 ```
 
 ## Layout
 
 ```text
-native/
-├── CMakeLists.txt              # project, options, add_subdirectory(src/tools)
+libattachdmg/
+├── CMakeLists.txt              # project, options, add_subdirectory(src/tools/tests)
 ├── include/
 │   └── libattachdmg.h          # public library API
 ├── man/
-│   ├── libattachdmg.h.3        # library API man page
 │   ├── attach-dmg.1            # attach-dmg CLI man page
-│   └── detach-dmg.1            # detach-dmg CLI man page
+│   ├── detach-dmg.1            # detach-dmg CLI man page
+│   └── libattachdmg.h.3        # library API man page
 ├── src/
-│   ├── CMakeLists.txt           # builds libattachdmg (always)
-│   ├── attach_dmg.c             # attach via DIHLDiskImageAttach
-│   ├── detach_dmg.c             # detach via DiskArbitration unmount+eject
-│   ├── diskimages_private.h    # reverse-engineered private DiskImages decls
-│   └── diskimages_private.c     # CFBundle loader for DiskImages.framework
+│   ├── CMakeLists.txt          # builds libattachdmg (always on macOS)
+│   ├── attach_dmg.c            # attach via DIHLDiskImageAttach
+│   ├── detach_dmg.c            # detach via DiskArbitration unmount+eject
+│   ├── diskimages_private.c    # CFBundle loader for DiskImages.framework
+│   └── diskimages_private.h    # reverse-engineered private DiskImages decls
+├── tests/                      # mocked unit tests (BUILD_TESTS=ON)
 └── tools/
-    ├── CMakeLists.txt           # builds attach-dmg/detach-dmg (BUILD_TOOLS=ON)
-    ├── attach_dmg.c             # attach-dmg CLI
-    └── detach_dmg.c             # detach-dmg CLI
+    ├── CMakeLists.txt          # builds attach-dmg/detach-dmg (BUILD_TOOLS=ON)
+    ├── attach_dmg.c            # attach-dmg CLI
+    └── detach_dmg.c            # detach-dmg CLI
 ```
 
 ## Caveats / residual risk
 
 - Some images may require entitlements or admin rights to attach; run with
   appropriate privileges if attach returns a permission error.
-- The status callback (`inStatusProc`) is plain `void *` in Apple's header and we
-  always pass `NULL`, which all observed callers (filevault) do. `hdiutil` passes a
+- The status callback (`inStatusProc`) is plain `void *` in Apple's header. This project
+  always passes `NULL`, as all observed callers (filevault) do. `hdiutil` passes a
   real callback; if a future OS requires a non-NULL one, its prototype would need
   to be recovered.
-- Not yet compiled on macOS in this environment (developed/verified for API
-  correctness on Linux, which has no macOS SDK). Build on macOS to validate.

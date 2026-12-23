@@ -51,8 +51,15 @@ Do not submit PRs solely for dependency bumps. Wiswa and Dependabot handle depen
 
 1. Fork the repository and create your branch from `master`.
 2. Ensure your code follows the guidelines on this page.
-3. Run all tests (`yarn test`) and QA scripts (`yarn qa`). Be certain pre-commit runs on your
-   commits.
+3. Run all tests and QA scripts (`yarn qa`). Be certain pre-commit runs on your commits. These
+   commands build and run the tests:
+
+   ```sh
+   cmake -S . -B build -DBUILD_TESTS=ON
+   cmake --build build
+   ctest --test-dir build --output-on-failure
+   ```
+
 4. Submit a pull request with a clear description of your changes.
 
 [Markdown instructions]: .claude/rules/markdown.md

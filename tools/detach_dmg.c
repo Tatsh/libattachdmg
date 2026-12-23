@@ -1,10 +1,10 @@
 //
-// detach-dmg - detach (unmount + eject) a disk image, like `hdiutil detach`.
+// Detach (unmount and eject) a disk image, like `hdiutil detach`.
 //
-// Usage: detach-dmg [-force] [-timeout <seconds>] <device | mountpoint>
+//     detach-dmg [-force] [-timeout <seconds>] <device | mountpoint>
 //
-// Accepts a BSD name ("disk4"), a /dev path ("/dev/disk4s1"), or a mount point ("/Volumes/Foo");
-// always operates on the whole disk.
+// Accepts a BSD name ("disk4"), a /dev path ("/dev/disk4s1"), or a mount point ("/Volumes/Foo").
+// Always operates on the whole disk.
 //
 #include "libattachdmg.h"
 

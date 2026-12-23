@@ -1,4 +1,4 @@
-# libattachdmg — native `hdiutil attach` / `detach` equivalents
+# libattachdmg, native equivalents of `hdiutil attach` and `hdiutil detach`
 
 <!-- WISWA-GENERATED-README:START -->
 
@@ -22,42 +22,39 @@
 
 <!-- WISWA-GENERATED-README:STOP -->
 
-A small C library (`libattachdmg`) plus two CLIs — **`attach-dmg`** and **`detach-dmg`** —
-that mount and unmount disk images the same way `hdiutil` does, by calling the
-same underlying macOS APIs.
+`libattachdmg` is a small C library with two CLIs, `attach-dmg` and `detach-dmg`. They mount and
+unmount disk images the same way `hdiutil` does, by calling the same macOS APIs.
 
 > Attach mounts the image as a `/dev/diskN` device. Detach unmounts and releases the device. The
 > library does not create images or manipulate formats.
 >
-> **macOS only.** This depends on `DiskArbitration.framework`, `CoreFoundation`,
-> `IOKit`, and the **private** `DiskImages.framework`. The CMake build hard-fails
-> on non-Apple platforms.
+> **macOS only.** The library depends on `DiskArbitration.framework`, `CoreFoundation`, `IOKit`, and
+> the private `DiskImages.framework`. The CMake build hard-fails on non-Apple platforms.
 
 ## How it works (and why)
 
-Attaching a `.dmg` is **not** a DiskArbitration operation. DiskArbitration only
-mounts/unmounts/ejects devices that already exist. Creating the `/dev/diskN`
-backing device from an image file is done by the **private** `DiskImages.framework`.
-So:
+Attaching a `.dmg` is not a DiskArbitration operation. DiskArbitration only mounts, unmounts, and
+ejects devices that already exist. The private `DiskImages.framework` creates the `/dev/diskN`
+backing device from an image file.
 
 | Operation                          | Framework                            | Key call                                |
 | ---------------------------------- | ------------------------------------ | --------------------------------------- |
 | **attach** (create device + mount) | `DiskImages.framework` (private)     | `DIHLDiskImageAttach`                   |
 | **detach** (unmount + tear down)   | `DiskArbitration.framework` (public) | `DADiskUnmount` (whole) + `DADiskEject` |
 
-This split is exactly how `hdiutil` itself is built (its detach path is literally
-named `unmount_and_eject`).
+`hdiutil` has the same split. Its detach path is `unmount_and_eject`.
 
-### The reverse-engineered attach API
+### Reverse-engineered attach API
 
-The signature was recovered from three independent sources that all agree:
+Three independent sources agree on the signature:
 
-1. **The `hdiutil` binary** (Ghidra) — call site decompiles to
-   `DIHLDiskImageAttach(optionsDict, progressCb, 0, &outDict)` returning `int` (0 = ok).
-2. **An in-the-wild caller** — `_dihlDiskImageAttach((CFDictionaryRef)dict, nil, nil, (CFDictionaryRef*)&results)`
-   (callback + context may be `nil`; out-param is a `CFDictionaryRef`).
-3. **Apple's open-source Darwin `libsecurity_filevault`** (`FVDIHLInterface.h`) — the
-   authoritative typedefs:
+1. The `hdiutil` binary, decompiled with Ghidra. The call site is
+   `DIHLDiskImageAttach(optionsDict, progressCb, 0, &outDict)` and returns `int` (0 = ok).
+2. An in-the-wild caller. The call is
+   `_dihlDiskImageAttach((CFDictionaryRef)dict, nil, nil, (CFDictionaryRef*)&results)`. The callback
+   and context may be `nil`, and the out-parameter is a `CFDictionaryRef`.
+3. Apple's open-source Darwin `libsecurity_filevault` (`FVDIHLInterface.h`). It provides the
+   authoritative typedefs.
 
    ```c
    typedef OSStatus _dihlDiskImageAttachProc(CFDictionaryRef inOptions,
@@ -68,12 +65,11 @@ The signature was recovered from three independent sources that all agree:
    typedef void _dihlDIDeinitializeProc();
    ```
 
-   Note `inStatusProc` is plain `void *` in Apple's header, `DIInitialize` returns
-   `int`, and `DIDeinitialize` returns `void`.
+   `inStatusProc` is plain `void *` in Apple's header, `DIInitialize` returns `int`, and
+   `DIDeinitialize` returns `void`.
 
-This project declares these functions in
-[`src/diskimages_private.h`](src/diskimages_private.h). It resolves them at runtime via
-`CFBundle` (see below).
+This project declares the functions in [`src/diskimages_private.h`](src/diskimages_private.h) and
+resolves them at runtime via `CFBundle`.
 
 #### Options dictionary (keys verified verbatim in `hdiutil`'s strings)
 
@@ -88,8 +84,8 @@ This project declares these functions in
 
 #### Result dictionary (`*outResults`)
 
-A `CFDictionaryRef` whose `system-entities` key is a `CFArray` of dictionaries,
-each describing one attached node:
+The result is a `CFDictionaryRef`. Its `system-entities` key is a `CFArray` with one dictionary for
+each attached node. These are the dictionary keys:
 
 | Entity key     | Example        |
 | -------------- | -------------- |
@@ -99,11 +95,10 @@ each describing one attached node:
 
 ### Why `CFBundle` instead of linking `-framework DiskImages`
 
-On current macOS, private frameworks live in the **dyld shared cache** with no
-on-disk `.tbd` stub, so link-time `-framework DiskImages` typically fails. This
-project therefore resolves the needed symbols (`DIInitialize`, `DIDeinitialize`, and
-`DIHLDiskImageAttach`) at runtime with **`CFBundle`**, exactly as Apple's
-`libsecurity_filevault` (`FVDIHLInterface.cpp`) does:
+On current macOS, private frameworks are in the dyld shared cache and do not have an on-disk `.tbd`
+stub. Link-time `-framework DiskImages` typically fails. This project resolves the needed symbols
+(`DIInitialize`, `DIDeinitialize`, and `DIHLDiskImageAttach`) at runtime with `CFBundle`, exactly as
+Apple's `libsecurity_filevault` (`FVDIHLInterface.cpp`) does:
 
 ```c
 CFURLRef url = CFURLCreateWithFileSystemPath(NULL,
@@ -114,18 +109,23 @@ fp = (_dihlDiskImageAttachProc *)
      CFBundleGetFunctionPointerForName(bundle, CFSTR("DIHLDiskImageAttach"));
 ```
 
-It first tries `CFBundleGetBundleWithIdentifier(CFSTR("com.apple.DiskImagesFramework"))`
-(the bundle identifier is present in hdiutil's strings). This approach does not need
-private headers or SDK stubs. `hdiutil` itself _hard-links_ DiskImages, and its import
-table lists the `_DIHL*` symbols directly. This project cannot hard-link without a stub.
+This project first tries
+`CFBundleGetBundleWithIdentifier(CFSTR("com.apple.DiskImagesFramework"))` (the bundle identifier is
+present in the strings of `hdiutil`). Loading via `CFBundle` does not need private headers or SDK
+stubs. `hdiutil` hard-links DiskImages, and its import table lists the `_DIHL*` symbols directly.
+This project cannot hard-link without a stub.
 
 ## Supported image formats
 
-Because `attach-dmg` only hands `main-url` to `DIHLDiskImageAttach`, it attaches
-**any format DiskImages recognizes**, not just `.dmg`: UDIF (`.dmg`),
-sparse images (`.sparseimage`), sparse bundles (`.sparsebundle`, a _directory_ —
-handled), ISO/CD masters (`.iso`, `.cdr`), NDIF, and encrypted images. The
-framework sniffs the format itself.
+`attach-dmg` passes the image to `DIHLDiskImageAttach` as `main-url`, and the framework detects the
+format. These are the formats DiskImages recognises:
+
+- UDIF (`.dmg`)
+- sparse images (`.sparseimage`)
+- sparse bundles (`.sparsebundle`, a directory)
+- ISO and CD masters (`.iso`, `.cdr`)
+- NDIF
+- encrypted images
 
 ## Build
 
@@ -134,20 +134,21 @@ cmake -S . -B build
 cmake --build build
 ```
 
-By default this builds only the library, `build/src/libattachdmg.a`. The `attach-dmg` and
-`detach-dmg` CLIs are **optional**. Enable them with `-DBUILD_TOOLS=ON`:
+The default build produces only the library, `build/src/libattachdmg.a`. The `attach-dmg` and
+`detach-dmg` CLIs are optional. Enable them with `-DBUILD_TOOLS=ON`:
 
 ```sh
 cmake -S . -B build -DBUILD_TOOLS=ON
 cmake --build build
 ```
 
-This additionally produces `build/tools/attach-dmg` and `build/tools/detach-dmg`.
+With `BUILD_TOOLS` on, the build also produces `build/tools/attach-dmg` and
+`build/tools/detach-dmg`.
 
 ## Usage
 
 ```sh
-# Attach (mount). Prints one line per attached entity: dev-entry, hint, mount-point.
+# Attach (mount). Prints one line per attached entity (dev-entry, hint, mount-point).
 ./build/tools/attach-dmg /path/to/Image.dmg
 ./build/tools/attach-dmg -readwrite /path/to/Image.sparseimage
 ./build/tools/attach-dmg -noverify -quiet /path/to/Image.dmg
@@ -185,9 +186,8 @@ libattachdmg/
 
 ## Caveats / residual risk
 
-- Some images may require entitlements or admin rights to attach; run with
-  appropriate privileges if attach returns a permission error.
-- The status callback (`inStatusProc`) is plain `void *` in Apple's header. This project
-  always passes `NULL`, as all observed callers (filevault) do. `hdiutil` passes a
-  real callback; if a future OS requires a non-NULL one, its prototype would need
-  to be recovered.
+- Some images may require entitlements or admin rights to attach. Run with appropriate privileges if
+  attach returns a permission error.
+- The status callback (`inStatusProc`) is plain `void *` in Apple's header. This project always
+  passes `NULL`, as filevault does. `hdiutil` passes a real callback. If a future OS requires a
+  non-NULL callback, its prototype would need to be recovered.

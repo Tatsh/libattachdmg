@@ -1,8 +1,8 @@
 //
-// attach_dmg.c - attach (mount) a disk image via the private DiskImages.framework.
+// Attach (mount) a disk image via the private DiskImages.framework.
 //
-// Mirrors hdiutil's attach path: build a CFDictionary of options keyed exactly as hdiutil does
-// ("main-url", "read-only", "agent" == "framework", ...) and call
+// This file mirrors hdiutil's attach path. It builds a CFDictionary of options with the keys
+// hdiutil uses ("main-url", "read-only", "agent" == "framework", ...) and calls
 // DIHLDiskImageAttach(options, NULL, NULL, &results).
 //
 #include "diskimages_private.h"
@@ -13,8 +13,8 @@
 #include <sys/stat.h>
 
 // DIHLDiskImageAttach handles any image format DiskImages recognises (UDIF/.dmg, sparseimage,
-// ISO/.cdr, NDIF, encrypted, etc.), so this works beyond .dmg. A .sparsebundle is a directory,
-// so we must set isDirectory correctly or the URL resolution will fail for bundles.
+// ISO/.cdr, NDIF, encrypted, etc.). A .sparsebundle is a directory. URL resolution fails for
+// bundles unless isDirectory is correct.
 static CFURLRef create_file_url(const char *path) {
     if (path == NULL || path[0] == '\0') {
         return NULL;
@@ -58,7 +58,7 @@ int attach_dmg(const char *image_path,
     CFMutableDictionaryRef options = CFDictionaryCreateMutable(
         kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
 
-    // Required: the image URL and the agent identity hdiutil uses.
+    // The image URL and the agent identity hdiutil uses are required.
     CFDictionarySetValue(options, kDIAttachKeyMainURL, url);
     CFDictionarySetValue(options, kDIAttachKeyAgent, kDIAttachValueFramework);
 
@@ -71,8 +71,8 @@ int attach_dmg(const char *image_path,
         dict_set_bool(options, kDIAttachKeySkipVerifyRmt, true);
     }
 
-    // Verified call shape (hdiutil and an independent reference): callback and context are NULL;
-    // results come back as a CFDictionaryRef out-param.
+    // An independent reference also passes NULL for the callback and context. The results are
+    // returned in a CFDictionaryRef out-parameter.
     CFDictionaryRef results = NULL;
     int status = di.DIHLDiskImageAttach(options, NULL, NULL, &results);
 
@@ -92,9 +92,8 @@ int attach_dmg(const char *image_path,
 
     CFRelease(options);
     CFRelease(url);
-    // Note: we intentionally do NOT DIDeinitialize here; the attached device must outlive this
-    // call. diskimages_loader_dispose would tear it down. We leave the framework loaded for the
-    // process lifetime, matching hdiutil's behaviour.
+    // Do not call diskimages_loader_dispose() here. It calls DIDeinitialize() and would tear down
+    // the attached device. The framework remains loaded until the process exits, as in hdiutil.
     return status;
 }
 

@@ -1,24 +1,23 @@
 //
-// diskimages_private.h
-//
-// Reverse-engineered declarations for the PRIVATE DiskImages.framework
+// Reverse-engineered declarations for the private DiskImages.framework
 // (/System/Library/PrivateFrameworks/DiskImages.framework).
 //
-// These are NOT public API and have no Apple-provided header. Every symbol and signature here was
-// recovered from the macOS `hdiutil` binary:
+// The declarations are not public API, and Apple does not provide a header. Every symbol and
+// signature was recovered from the macOS `hdiutil` binary.
 //
-//   - Import table lists _DIInitialize, _DIDeinitialize, _DIHLDiskImageAttach.
-//   - The call site in hdiutil decompiles to:
+//   - The import table lists _DIInitialize, _DIDeinitialize, and _DIHLDiskImageAttach.
+//   - The call site in hdiutil decompiles to
 //         uVar3 = _DIHLDiskImageAttach(optionsDict, progressCb, 0, &outDict);
-//     i.e. (CFDictionaryRef, callback, context, CFDictionaryRef *) -> int (0 == success).
-//   - An independent GitHub reference shows the same call with nil callback and context:
+//     The signature is (CFDictionaryRef, callback, context, CFDictionaryRef *) -> int (0 ==
+//     success).
+//   - An independent GitHub reference shows the same call with a nil callback and context.
 //         _dihlDiskImageAttach((CFDictionaryRef)dict, nil, nil, (CFDictionaryRef *)&results);
-//     confirming the callback and context may be NULL and the out-param is a CFDictionaryRef.
+//     The callback and context may be NULL, and the out-parameter is a CFDictionaryRef.
 //   - Option-dictionary keys are literal CFStrings found verbatim in hdiutil's __cstring.
 //
-// Because the framework lives in the dyld shared cache (no on-disk .tbd stub on recent macOS), we
-// resolve these symbols at runtime via CFBundle -- CFBundleGetFunctionPointerForName -- exactly as
-// Apple's own libsecurity_filevault (FVDIHLInterface.cpp) does:
+// The framework is in the dyld shared cache (without an on-disk .tbd stub on recent macOS).
+// diskimages_private.c resolves the symbols at runtime with CFBundleGetFunctionPointerForName,
+// exactly as Apple's libsecurity_filevault (FVDIHLInterface.cpp) does:
 //
 //     CFURLRef url = CFURLCreateWithFileSystemPath(NULL,
 //         CFSTR("/System/Library/PrivateFrameworks/DiskImages.framework"),
@@ -26,8 +25,8 @@
 //     CFBundleRef b = CFBundleCreate(NULL, url);
 //     fp = (_proc *)CFBundleGetFunctionPointerForName(b, CFSTR("DIHLDiskImageAttach"));
 //
-// (hdiutil hard-links the framework, hence the direct _DIHL* imports; we cannot hard-link without a
-// stub, so we follow the filevault pattern.) See diskimages_private.c.
+// hdiutil hard-links the framework and imports the _DIHL* symbols directly. Hard-linking requires a
+// stub.
 //
 #ifndef DISKIMAGES_PRIVATE_H
 #define DISKIMAGES_PRIVATE_H
@@ -50,7 +49,7 @@ extern "C" {
 //   typedef void _dihlDIDeinitializeProc();
 //
 // OSStatus is SInt32 (== int32_t); 0 (noErr) means success. inStatusProc is a status callback
-// declared simply as void* in Apple's header and may be NULL (hdiutil passes a real one; filevault
+// declared as void* in Apple's header and may be NULL (hdiutil passes a real callback; filevault
 // passes nil). DIInitialize returns int; DIDeinitialize returns void.
 
 // Function-pointer types matching the authoritative signatures.
@@ -69,7 +68,7 @@ typedef struct {
     DIHLDiskImageAttach_fn DIHLDiskImageAttach;
 } diskimages_api;
 
-// Load DiskImages.framework via CFBundle and resolve the symbols above. Returns 0 on success;
+// Load DiskImages.framework via CFBundle and resolve the entry points. Returns 0 on success, or
 // non-zero on failure with *err (if non-NULL) pointing at a static description. On success, also
 // calls DIInitialize() once.
 int diskimages_loader_init(diskimages_api *api, const char **err);
@@ -95,7 +94,7 @@ void diskimages_loader_dispose(diskimages_api *api);
 #define kDIAttachKeySkipVerifyLckd CFSTR("skip-verify-locked")
 #define kDIAttachKeySkipVerifyRmt CFSTR("skip-verify-remote")
 
-// Result-dictionary keys returned via the out-param. The result is a CFDictionaryRef whose
+// Result-dictionary keys returned in the out-parameter. The result is a CFDictionaryRef whose
 // kDIAttachResultSystemEntities entry is a CFArray of CFDictionary, each describing one attached
 // node. Verified __cstring addresses: system-entities 0x10002cf6d, image-path 0x1000320da,
 // dev-entry 0x10002cf9c (e.g. "/dev/diskNsM"), mount-point 0x10002ca1b (e.g. "/Volumes/..."),

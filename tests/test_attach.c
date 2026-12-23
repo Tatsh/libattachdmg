@@ -62,7 +62,7 @@ static void test_attach_success_null_out(void **state) {
     dmg_mock_reset();
     g_mock.bundle_by_id = DMG_FAKE_BUNDLE;
     g_mock.attach_fn = (void *)fake_attach_ok;
-    // No out-parameter: attach_dmg must release the result itself.
+    // Without an out-parameter, attach_dmg must release the result.
     assert_int_equal(attach_dmg("/tmp", NULL, NULL), 0);
 }
 

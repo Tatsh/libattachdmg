@@ -1,7 +1,7 @@
 # Command-line tools (built only when BUILD_TOOLS=ON; included from the root).
 #
-# They link libattachdmg, which transitively provides its public include directory
-# and framework dependencies, so no extra include/link setup is needed here.
+# libattachdmg transitively provides its public include directory and framework
+# dependencies.
 
 add_executable(attach-dmg attach_dmg.c)
 target_link_libraries(attach-dmg PRIVATE attachdmg)

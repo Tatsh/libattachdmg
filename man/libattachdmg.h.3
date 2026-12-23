@@ -1,6 +1,6 @@
 .TH LIBATTACHDMG.H 3 "2026-07-07" "libattachdmg 0.0.1" "libattachdmg Library Functions"
 .SH NAME
-libattachdmg.h \- public interface of libattachdmg: attach and detach macOS disk images
+libattachdmg.h \- public interface of libattachdmg for attaching and detaching macOS disk images
 .SH SYNOPSIS
 .nf
 .B #include <libattachdmg.h>
@@ -38,12 +38,12 @@ device, and detaches the image by unmounting and releasing the device. It does n
 or manipulate formats. It replicates
 .B hdiutil attach
 and
-.BR "hdiutil detach" :
+.BR "hdiutil detach" .
 .IP \(bu 2
-attach uses the private DiskImages.framework
-.RB ( DIHLDiskImageAttach );
+Attach uses the private DiskImages.framework
+.RB ( DIHLDiskImageAttach ).
 .IP \(bu 2
-detach uses the public DiskArbitration.framework (unmount and eject of the whole disk),
+Detach uses the public DiskArbitration.framework (unmount and eject of the whole disk),
 mirroring hdiutil's
 .I unmount_and_eject
 path.
@@ -91,8 +91,7 @@ Works for any image format DiskImages recognises (UDIF
 .IR .sparseimage ,
 .IR .sparsebundle ,
 .IR .iso / .cdr ,
-NDIF, encrypted), not just
-.IR .dmg .
+NDIF, encrypted).
 .TP
 .I image_path
 Filesystem path to the disk image. May be a regular file or, for a
@@ -103,19 +102,19 @@ a directory.
 Attach options, or NULL for the defaults (read-only, verified).
 .TP
 .I out_results
-If non-NULL, receives a retained
-.B CFDictionaryRef
-on success: the attach result whose
+If non-NULL, receives the attach result on success as a retained
+.BR CFDictionaryRef .
+Its
 .I system-entities
 key is a
 .B CFArray
 of
 .RI { dev-entry ", " mount-point ", " content-hint }
-dictionaries. The caller takes ownership and must release it with
+dictionaries. The caller takes ownership and must release the result with
 .BR CFRelease ().
 .PP
-On success the DiskImages framework is left loaded for the lifetime of the process so that the
-attached device outlives this call.
+On success the DiskImages framework remains loaded until the process exits. Unloading it would tear
+down the attached device.
 .SS dmg_print_attach_results()
 .BI "void dmg_print_attach_results(CFDictionaryRef " results );
 .PP
@@ -123,7 +122,7 @@ Print the
 .I system-entities
 of an attach result to standard output. Writes one line per entity formatted as
 .RI < dev-entry >\et< content-hint >\et< mount-point >,
-matching the spirit of
+similar to
 .B hdiutil attach
 output. Entities without a mount point (for example a whole-disk partition scheme) print an
 empty mount-point field.
@@ -161,8 +160,8 @@ A partition spec still detaches the whole disk.
 If true, add the force option to the unmount.
 .TP
 .I timeout_seconds
-Upper bound, in seconds, on the wait for each DiskArbitration callback; a value <= 0 selects a
-sane default.
+Upper bound, in seconds, on the wait for each DiskArbitration callback; a value <= 0 selects the
+default of 30 seconds.
 .SH RETURN VALUE
 .BR attach_dmg ()
 returns 0 on success; a non-zero DiskImages status code on attach failure; or a negative value
@@ -195,14 +194,13 @@ DiskImages.framework. The build hard-fails on non-Apple platforms.
 .PP
 Attaching a
 .I .dmg
-is not a DiskArbitration operation: DiskArbitration only mounts, unmounts, and ejects devices
-that already exist, whereas creating the
+is not a DiskArbitration operation. DiskArbitration only mounts, unmounts, and ejects devices that
+already exist. The private DiskImages.framework creates the
 .I /dev/diskN
-backing device from an image file is done by the private DiskImages.framework. libattachdmg
-resolves the needed DiskImages symbols at run time with
-.BR CFBundle ,
-because on current macOS private frameworks live in the dyld shared cache with no on-disk stub to
-link against.
+backing device from an image file. On current macOS, private frameworks are in the dyld shared cache
+and do not have an on-disk stub to link against. libattachdmg resolves the needed DiskImages symbols
+at run time with
+.BR CFBundle .
 .SH SEE ALSO
 .BR attach-dmg (1),
 .BR detach-dmg (1),

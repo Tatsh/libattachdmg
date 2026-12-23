@@ -7,13 +7,13 @@
   description: 'Programmatically attach a DMG without a hdiutil subprocess.',
   keywords: ['dmg', 'disk image', 'diskarbitration', 'diskimages', 'hdiutil', 'macos'],
   want_main: false,
-  // The tests are C/cmocka, not the Python suite wiswa would scaffold; tests.yml is maintained by
-  // hand in this project.
+  // The tests are C/cmocka, not the Python suite Wiswa would scaffold. tests.yml is
+  // hand-maintained.
   want_tests: false,
-  // No WinGet publishing; this is a macOS-only project.
+  // WinGet publishing does not apply to a macOS-only project.
   want_winget: false,
   clang_format_args: 'include/*.h src/*.c tools/*.c tests/*.c tests/*.h',
-  // Keep LIBATTACHDMG_VERSION in the public header in sync on release bumps.
+  // Update LIBATTACHDMG_VERSION in the public header on release bumps.
   cz+: {
     commitizen+: {
       version_files+: ['include/libattachdmg.h'],

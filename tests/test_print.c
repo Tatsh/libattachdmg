@@ -24,8 +24,8 @@ static void test_print_entities(void **state) {
     will_return(__wrap_CFDictionaryGetValue, (void *)0xA22A);
     will_return(__wrap_CFGetTypeID, DMG_ARRAY_TYPE_ID);
     will_return(__wrap_CFArrayGetCount, 2);
-    // Entity 0 is a dictionary: a normal dev-entry, a NULL content-hint, and a mount-point that
-    // cannot be converted. This exercises all three cf_string_to_c outcomes.
+    // Entity 0 is a dictionary with a normal dev-entry, a NULL content-hint, and a mount-point that
+    // cannot be converted. The entries exercise all three cf_string_to_c outcomes.
     will_return(__wrap_CFArrayGetValueAtIndex, (void *)0xE0);
     will_return(__wrap_CFGetTypeID, DMG_DICT_TYPE_ID);
     will_return(__wrap_CFDictionaryGetValue, (void *)"disk2s1");

@@ -1,5 +1,5 @@
-// Tests for the DiskImages CFBundle loader: diskimages_loader_init() and
-// diskimages_loader_dispose().
+// Tests for the DiskImages CFBundle loader (diskimages_loader_init() and
+// diskimages_loader_dispose()).
 #include "mocks.h"
 
 #include <string.h>
@@ -39,7 +39,7 @@ static void test_loader_bundle_url_fails(void **state) {
     (void)state;
     dmg_mock_reset();
     g_mock.bundle_by_id = NULL;
-    g_mock.url_null = 1; // CFURLCreateWithFileSystemPath returns NULL, so no bundle
+    g_mock.url_null = 1; // CFURLCreateWithFileSystemPath returns NULL
     diskimages_api api;
     const char *err = NULL;
     assert_int_equal(diskimages_loader_init(&api, &err), -1);
@@ -62,7 +62,7 @@ static void test_loader_success_runs_initialize(void **state) {
     dmg_mock_reset();
     g_mock.bundle_by_id = DMG_FAKE_BUNDLE;
     g_mock.attach_fn = (void *)fake_attach;
-    g_mock.init_fn = (void *)fake_init; // present, so DIInitialize is called
+    g_mock.init_fn = (void *)fake_init; // DIInitialize is called when present
     diskimages_api api;
     const char *err = NULL;
     assert_int_equal(diskimages_loader_init(&api, &err), 0);
@@ -82,7 +82,7 @@ static void test_loader_dispose_releases(void **state) {
     diskimages_api api;
     memset(&api, 0, sizeof api);
     api.bundle = (CFBundleRef)DMG_FAKE_BUNDLE;
-    api.DIDeinitialize = fake_deinit; // present, so DIDeinitialize is called
+    api.DIDeinitialize = fake_deinit; // DIDeinitialize is called when present
     diskimages_loader_dispose(&api);
 }
 

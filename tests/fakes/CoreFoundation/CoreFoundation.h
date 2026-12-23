@@ -1,7 +1,7 @@
 // Fake <CoreFoundation/CoreFoundation.h> for off-platform (Linux) test builds. Declares only the
-// CoreFoundation surface libattachdmg uses; the functions are intercepted at link time with
+// CoreFoundation surface libattachdmg uses. The functions are intercepted at link time with
 // -Wl,--wrap and implemented in tests/mocks.c. Data symbols (kCFAllocatorDefault, kCFBooleanTrue,
-// ...) cannot be wrapped, so they are defined in tests/mocks.c and declared extern here.
+// ...) cannot be wrapped. They are defined in tests/mocks.c and declared extern here.
 #ifndef FAKE_COREFOUNDATION_H
 #define FAKE_COREFOUNDATION_H
 
@@ -44,7 +44,7 @@ enum {
 };
 
 // CFSTR("x") evaluates to the underlying C string pointer cast to CFStringRef. The wrapped
-// CFStringGetCString reads it straight back, which is all the tests need.
+// CFStringGetCString reads the pointer back.
 #define CFSTR(s) ((CFStringRef)(const void *)(s))
 
 extern const CFAllocatorRef kCFAllocatorDefault;

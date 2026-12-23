@@ -10,8 +10,8 @@ include(GNUInstallDirs)
 
 # The CLI tools are optional; build them with -DBUILD_TOOLS=ON.
 option(BUILD_TOOLS "Build the attach-dmg and detach-dmg command-line tools" OFF)
-# The tests mock the macOS frameworks with cmocka, so they build and run on any platform with
-# GCC or Clang; enable them with -DBUILD_TESTS=ON.
+# The tests mock the macOS frameworks with cmocka and build and run on any platform with GCC or
+# Clang. Enable them with -DBUILD_TESTS=ON.
 option(BUILD_TESTS "Build the mocked unit tests" OFF)
 # Instrument the tests with --coverage (gcov) for Coveralls reporting in CI.
 option(ENABLE_COVERAGE "Build the tests with coverage instrumentation" OFF)
@@ -19,23 +19,22 @@ option(ENABLE_COVERAGE "Build the tests with coverage instrumentation" OFF)
 option(BUILD_DOCS "Build the Doxygen documentation" OFF)
 
 # ---------------------------------------------------------------------------
-# Platform guard: the library and tools use macOS frameworks (DiskArbitration, CoreFoundation,
-# IOKit) and the private DiskImages.framework, so they only build on macOS. The tests and the docs
-# do not, so a non-Apple configure is allowed when BUILD_TESTS or BUILD_DOCS is on.
+# The library and tools only build on macOS. They use macOS frameworks (DiskArbitration,
+# CoreFoundation, IOKit) and the private DiskImages.framework. The tests and the docs do not use the
+# frameworks. A non-Apple configure is allowed when BUILD_TESTS or BUILD_DOCS is on.
 # ---------------------------------------------------------------------------
 if(NOT APPLE AND NOT BUILD_TESTS AND NOT BUILD_DOCS)
     message(FATAL_ERROR "libattachdmg targets macOS only (requires DiskArbitration and the private DiskImages.framework). Configure with -DBUILD_TESTS=ON or -DBUILD_DOCS=ON to build off-platform.")
 endif()
 
-# The library (and optional tools) only build on macOS.
 if(APPLE)
     add_subdirectory(src)
     if(BUILD_TOOLS)
         add_subdirectory(tools)
     endif()
 
-    # Packaging: the `package` target (or `cpack`) produces a downloadable ZIP of the installed
-    # library, header, and tools. CI builds arm64 and x86_64 into one package named universal.
+    # The `package` target (or `cpack`) produces a downloadable ZIP of the installed library,
+    # header, and tools. CI builds arm64 and x86_64 into one universal package.
     set(CPACK_GENERATOR "ZIP")
     set(CPACK_PACKAGE_NAME "libattachdmg")
     set(CPACK_VERBATIM_VARIABLES ON)

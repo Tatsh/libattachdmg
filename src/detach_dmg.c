@@ -1,9 +1,9 @@
 //
-// detach_dmg.c - detach (unmount and eject) a disk image via DiskArbitration.
+// Detach (unmount and eject) a disk image via DiskArbitration.
 //
-// Mirrors hdiutil's detach path (process_detach_deventry -> unmount_and_eject): resolve the target
-// to its WHOLE disk, DADiskUnmount(...Whole...), then DADiskEject. Ejecting the whole disk of an
-// attached image tears the image down, which is the "detach" / umount-equivalent the CLI promises.
+// This file mirrors hdiutil's detach path (process_detach_deventry -> unmount_and_eject). It
+// resolves the target to its whole disk, calls DADiskUnmount(...Whole...), and then calls
+// DADiskEject. Ejecting the whole disk of an attached image tears the image down.
 //
 #include "libattachdmg.h"
 
@@ -73,9 +73,9 @@ static int resolve_bsd_name(const char *arg, char *out, size_t out_len) {
         return -1;
     }
 
-    // Explicit device path: "/dev/disk4", "/dev/rdisk4s1". Handle this BEFORE statfs(): statfs of
-    // "/dev/disk4" *succeeds* but describes the devfs mount (f_mntfromname == "devfs"), not the
-    // disk, so we must special-case it.
+    // Handle an explicit device path ("/dev/disk4", "/dev/rdisk4s1") before calling statfs().
+    // statfs() of "/dev/disk4" succeeds but describes the devfs mount (f_mntfromname == "devfs"),
+    // not the disk.
     if (strncmp(arg, "/dev/", 5) == 0) {
         const char *p = arg + 5;
         if (strncmp(p, "rdisk", 5) == 0) {
@@ -85,7 +85,7 @@ static int resolve_bsd_name(const char *arg, char *out, size_t out_len) {
         return 0;
     }
 
-    // Bare BSD name already: "disk4", "disk4s1".
+    // The argument is already a bare BSD name ("disk4", "disk4s1").
     if (strncmp(arg, "disk", 4) == 0) {
         strlcpy(out, arg, out_len);
         return 0;
@@ -130,7 +130,7 @@ int detach_dmg(const char *dev_or_mount, bool force, double timeout_seconds) {
         goto cleanup_session;
     }
 
-    // Operate on the whole disk so the image is fully detached, not just one partition unmounted.
+    // Operate on the whole disk. Unmounting one partition does not detach the image.
     DADiskRef whole = DADiskCopyWholeDisk(disk);
     DADiskRef target = whole ? whole : disk;
 
@@ -172,7 +172,7 @@ cleanup_disk:
     if (disk) {
         CFRelease(disk);
     }
-cleanup_session: // LCOV_EXCL_LINE - bare goto label, generates no executable code
+cleanup_session: // LCOV_EXCL_LINE (a bare goto label does not generate executable code)
     DASessionUnscheduleFromRunLoop(session, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
     CFRelease(session);
     return rc;

@@ -42,7 +42,7 @@ Force the unmount, unmounting even if the volume is in use.
 .TP
 .BI \-timeout " seconds"
 Upper bound, in seconds, on the wait for each DiskArbitration callback. A value less than or equal
-to zero selects a sane default.
+to zero selects the default of 30 seconds.
 .TP
 .BR \-h ", " \-help
 Print a usage message and exit.
@@ -56,10 +56,10 @@ Command-line usage error (no target, an unknown option,
 .B \-timeout
 without an argument, or more than one target).
 .TP
-.RB "other (" 1 \(en 255 )
-Detach failed; a positive value in that range is the
+.RB "other (" 1 " to " 255 )
+Detach failed. A positive
 .B DADissenter
-status code, otherwise the failure is reported as
+status code in the range is returned unchanged. Any other failure is reported as
 .BR 1 .
 .SH EXAMPLES
 .PP

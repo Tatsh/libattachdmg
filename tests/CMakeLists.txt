@@ -1,8 +1,8 @@
 # Mocked unit tests. The library sources are compiled against the fake framework headers in
 # tests/fakes/, and every CoreFoundation/DiskArbitration/statfs call is intercepted with
-# -Wl,--wrap and implemented in mocks.c, so these build and run on any platform with GCC or Clang.
+# -Wl,--wrap and implemented in mocks.c. The tests build and run on any platform with GCC or Clang.
 
-# cmocka: prefer the CONFIG package (e.g. from vcpkg) and fall back to pkg-config (system install).
+# Prefer the cmocka CONFIG package (e.g. from vcpkg) and fall back to pkg-config (system install).
 find_package(cmocka CONFIG QUIET)
 if(TARGET cmocka::cmocka)
     set(cmocka_target cmocka::cmocka)

@@ -19,9 +19,9 @@ to the running system, creating a
 .I /dev/diskN
 device and mounting its volumes, exactly as
 .B hdiutil attach
-does. It hands the image to the private DiskImages.framework
-.RB ( DIHLDiskImageAttach ),
-so it works for any format DiskImages recognises \(em UDIF
+does. It passes the image to the private DiskImages.framework
+.RB ( DIHLDiskImageAttach )
+and works for any format DiskImages recognises. The formats are UDIF
 .RI ( .dmg ),
 sparse images
 .RI ( .sparseimage ),
@@ -30,8 +30,7 @@ sparse bundles
 a directory), ISO or CD masters
 .RI ( .iso ,
 .IR .cdr ),
-NDIF, and encrypted images \(em not just
-.IR .dmg .
+NDIF, and encrypted images.
 .PP
 On success it prints one line per attached entity to standard output, formatted as:
 .PP
@@ -68,8 +67,8 @@ The image was attached successfully.
 .B 2
 Command-line usage error (no image, an unknown option, or more than one image).
 .TP
-.RB "other (" 1 \(en 255 )
-Attach failed; a positive value in that range is the DiskImages status code, otherwise the
+.RB "other (" 1 " to " 255 )
+Attach failed. A positive DiskImages status code in the range is returned unchanged. Any other
 failure is reported as
 .BR 1 .
 .SH EXAMPLES
@@ -96,7 +95,7 @@ attach\-dmg \-noverify \-quiet /path/to/Image.dmg
 .RE
 .SH NOTES
 .B macOS only.
-Attaching some images may require entitlements or administrator rights; run with appropriate
+Attaching some images may require entitlements or administrator rights. Run with appropriate
 privileges if attach returns a permission error.
 .SH SEE ALSO
 .BR detach\-dmg (1),

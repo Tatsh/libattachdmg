@@ -1,10 +1,9 @@
 //
-// attach-dmg - attach (mount) a disk image, like `hdiutil attach`.
+// Attach (mount) a disk image, like `hdiutil attach`.
 //
-// Usage: attach-dmg [-readonly | -readwrite] [-noverify] [-quiet] [-verbose] <image>
+//     attach-dmg [-readonly | -readwrite] [-noverify] [-quiet] [-verbose] <image>
 //
-// Works for any DiskImages-supported format (.dmg, .sparseimage, .sparsebundle, .iso/.cdr, etc.),
-// not just .dmg.
+// Works for any DiskImages-supported format (.dmg, .sparseimage, .sparsebundle, .iso/.cdr, etc.).
 //
 #include "libattachdmg.h"
 

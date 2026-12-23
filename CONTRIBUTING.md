@@ -1,11 +1,10 @@
-# How to contribute to golem
+# How to contribute to libattachdmg
 
-Thank you for your interest in contributing to golem! Please follow these guidelines to help
-maintain code quality and consistency.
+Follow these guidelines when contributing to libattachdmg.
 
 ## General Guidelines
 
-- Follow the coding standards and rules described below for each file type.
+- Follow the coding standards and rules for each file type.
 - Ensure all code passes linting and tests before submitting a pull request.
 - Write clear commit messages and document your changes in the changelog if relevant.
 - Contributors are listed in `package.json`.
@@ -15,11 +14,10 @@ maintain code quality and consistency.
 
 ## Development Environment
 
-- Use [vcpkg](https://vcpkg.io/) to manage C/C++ dependencies:
-  - Install dependencies: `vcpkg install`
-  - Add a dependency: `vcpkg install <package>`
-- Use [Yarn](https://yarnpkg.com/) to install Node.js based dependencies:
-  - Install Node.js dependencies: `yarn`
+- Use [vcpkg](https://vcpkg.io/) to manage C/C++ dependencies.
+  - Install dependencies with `vcpkg install`.
+  - Add a dependency with `vcpkg install <package>`.
+- Use [Yarn](https://yarnpkg.com/) to install Node.js dependencies. Run `yarn`.
 - Install [pre-commit](https://pre-commit.com/) and make sure it is enabled by running
   `pre-commit install` in the repository checkout.
 
@@ -27,12 +25,12 @@ maintain code quality and consistency.
 
 The following scripts are available via `yarn` (see `package.json`):
 
-- `yarn qa`: Run all QA checks (type checking, linting, spelling, formatting).
-- `yarn check-formatting`: Check code formatting.
-- `yarn format`: Auto-format code.
-- `yarn check-spelling`: Run spell checker.
+- `yarn qa` runs all QA checks (type checking, linting, spelling, formatting).
+- `yarn check-formatting` checks code formatting.
+- `yarn format` formats code.
+- `yarn check-spelling` runs the spell checker.
 
-The above all need to pass for any code changes to be accepted.
+All scripts must pass before a code change is accepted.
 
 ## Markdown Guidelines
 
@@ -49,11 +47,10 @@ The above all need to pass for any code changes to be accepted.
 
 ## Submitting Changes
 
-Do not submit PRs solely for dependency bumps. Dependency bumps are either handled by running Wiswa
-locally or allowing Dependabot to do them.
+Do not submit PRs solely for dependency bumps. Wiswa and Dependabot handle dependency bumps.
 
 1. Fork the repository and create your branch from `master`.
-2. Ensure your code follows the above guidelines.
+2. Ensure your code follows the guidelines on this page.
 3. Run all tests (`yarn test`) and QA scripts (`yarn qa`). Be certain pre-commit runs on your
    commits.
 4. Submit a pull request with a clear description of your changes.

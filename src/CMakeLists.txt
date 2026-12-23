@@ -1,4 +1,4 @@
-# libattachdmg - the attach/detach library (always built).
+# libattachdmg, the attach/detach library (always built).
 
 # ---------------------------------------------------------------------------
 # Required public frameworks. find_library locates these in the SDK.
@@ -10,16 +10,16 @@ find_library(IOKIT_FRAMEWORK IOKit REQUIRED)
 # ---------------------------------------------------------------------------
 # Private DiskImages.framework.
 #
-# We do NOT link against it: on current macOS it lives in the dyld shared cache
-# with no public .tbd stub, so a link-time -framework would fail. Instead the
-# library loads it at runtime via CFBundle (see diskimages_private.c). We only
-# probe for it here to emit a friendly note if it is missing.
+# Do not link against it. On current macOS the framework is in the dyld shared
+# cache without a public .tbd stub, and a link-time -framework would fail. The
+# library loads it at runtime via CFBundle (see diskimages_private.c). The
+# probe only prints a status message.
 # ---------------------------------------------------------------------------
 find_library(DISKIMAGES_FRAMEWORK DiskImages
     PATHS /System/Library/PrivateFrameworks
     NO_DEFAULT_PATH)
 if(NOT DISKIMAGES_FRAMEWORK)
-    message(STATUS "DiskImages.framework not found on disk (expected on modern macOS; it lives in the dyld shared cache and is loaded via CFBundle at runtime).")
+    message(STATUS "DiskImages.framework not found on disk (expected on modern macOS; it is in the dyld shared cache and is loaded via CFBundle at runtime).")
 else()
     message(STATUS "Found DiskImages.framework: ${DISKIMAGES_FRAMEWORK}")
 endif()
@@ -29,7 +29,7 @@ add_library(attachdmg STATIC
     detach_dmg.c
     diskimages_private.c)
 
-# Public headers live one level up, in ../include.
+# Public headers are in ../include.
 target_include_directories(attachdmg PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../include)
 
 target_link_libraries(attachdmg PUBLIC

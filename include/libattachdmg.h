@@ -1,12 +1,12 @@
 /**
  * @file libattachdmg.h
- * @brief Public interface of libattachdmg: attach and detach macOS disk images.
+ * @brief Public interface of libattachdmg for attaching and detaching macOS disk images.
  *
  * libattachdmg attaches a disk image to the running system as a /dev/diskN device, and detaches
  * the image by unmounting and releasing the device. It does not create images or manipulate
- * formats. It replicates `hdiutil attach` and `hdiutil detach`:
- * - attach uses the private DiskImages.framework (`DIHLDiskImageAttach`);
- * - detach uses the public DiskArbitration.framework (unmount and eject of the whole disk),
+ * formats. It replicates `hdiutil attach` and `hdiutil detach`.
+ * - Attach uses the private DiskImages.framework (`DIHLDiskImageAttach`).
+ * - Detach uses the public DiskArbitration.framework (unmount and eject of the whole disk),
  *   mirroring hdiutil's `unmount_and_eject` path.
  */
 #ifndef LIBATTACHDMG_H
@@ -41,19 +41,19 @@ typedef struct {
  *
  * Builds the DiskImages option dictionary exactly as `hdiutil attach` does and calls
  * `DIHLDiskImageAttach`. Works for any image format DiskImages recognises (UDIF `.dmg`,
- * `.sparseimage`, `.sparsebundle`, `.iso`/`.cdr`, NDIF, encrypted), not just `.dmg`.
+ * `.sparseimage`, `.sparsebundle`, `.iso`/`.cdr`, NDIF, encrypted).
  *
  * @param image_path Filesystem path to the disk image. May be a regular file or, for a
  *                   `.sparsebundle`, a directory.
  * @param opts Attach options, or NULL for the defaults (read-only, verified).
- * @param[out] out_results If non-NULL, receives a retained `CFDictionaryRef` on success: the
- *                   attach result whose `system-entities` key is a `CFArray` of
+ * @param[out] out_results If non-NULL, receives the attach result on success as a retained
+ *                   `CFDictionaryRef`. Its `system-entities` key is a `CFArray` of
  *                   `{dev-entry, mount-point, content-hint}` dictionaries. The caller takes
- *                   ownership and must release it with `CFRelease()`.
+ *                   ownership and must release the result with `CFRelease()`.
  * @return 0 on success; a non-zero DiskImages status code on attach failure; or a negative value
  *         for local errors (-2 invalid path, -3 DiskImages framework load failure).
- * @note On success the DiskImages framework is left loaded for the lifetime of the process so that
- *       the attached device outlives this call.
+ * @note On success the DiskImages framework remains loaded until the process exits. Unloading it
+ *       would tear down the attached device.
  * @sa detach_dmg(), dmg_print_attach_results()
  */
 int attach_dmg(const char *image_path,
@@ -63,9 +63,9 @@ int attach_dmg(const char *image_path,
 /**
  * @brief Print the `system-entities` of an attach result to stdout.
  *
- * Writes one line per entity formatted as `<dev-entry>\t<content-hint>\t<mount-point>`, matching
- * the spirit of `hdiutil attach` output. Entities without a mount point (for example a whole-disk
- * partition scheme) print an empty mount-point field.
+ * Writes one line per entity formatted as `<dev-entry>\t<content-hint>\t<mount-point>`, similar to
+ * `hdiutil attach` output. Entities without a mount point (for example a whole-disk partition
+ * scheme) print an empty mount-point field.
  *
  * @param results An attach result dictionary as produced by attach_dmg(). Passing NULL is a
  *                no-op.
@@ -85,7 +85,7 @@ void dmg_print_attach_results(CFDictionaryRef results);
  *                   partition spec still detaches the whole disk.
  * @param force If true, add the force option to the unmount.
  * @param timeout_seconds Upper bound, in seconds, on the wait for each DiskArbitration callback; a
- *                   value <= 0 selects a sane default.
+ *                   value <= 0 selects the default of 30 seconds.
  * @return 0 on success; a non-zero `DADissenter` status on unmount/eject failure; or a negative
  *         value for local errors (-2 unparseable target, -3 DiskArbitration session-create
  *         failure).

@@ -1,11 +1,9 @@
 //
-// diskimages_private.c
+// Runtime loader for the private DiskImages.framework.
 //
-// Runtime loader for the private DiskImages.framework, using the same mechanism Apple's own
-// libsecurity_filevault (FVDIHLInterface.cpp) uses: CFBundleCreate on the framework URL, then
-// CFBundleGetFunctionPointerForName per symbol. This avoids a link-time dependency (the framework
-// has no public .tbd and lives in the dyld shared cache) and correctly honours framework bundle
-// structure.
+// The loader calls CFBundleCreate on the framework URL and then CFBundleGetFunctionPointerForName
+// for each symbol, as Apple's libsecurity_filevault (FVDIHLInterface.cpp) does. The framework does
+// not have a public .tbd to link against and is in the dyld shared cache.
 //
 #include "diskimages_private.h"
 
@@ -23,7 +21,7 @@ static CFBundleRef create_diskimages_bundle(void) {
     // FVDIHLInterface.cpp.
     CFBundleRef bundle = CFBundleGetBundleWithIdentifier(DISKIMAGES_BUNDLE_ID);
     if (bundle != NULL) {
-        CFRetain(bundle); // GetBundleWithIdentifier returns a non-owned ref.
+        CFRetain(bundle); // GetBundleWithIdentifier returns an unretained reference.
         return bundle;
     }
 
@@ -72,8 +70,8 @@ int diskimages_loader_init(diskimages_api *api, const char **err) {
     }
 
     // hdiutil initialises the framework before use (see "failed during framework init" at
-    // 0x10003125b). Apple's filevault code does not, so treat a failure as non-fatal: attempt it if
-    // present, but proceed regardless.
+    // 0x10003125b). Apple's filevault code does not. Call DIInitialize if it is present and treat a
+    // failure as non-fatal.
     if (api->DIInitialize != NULL) {
         (void)api->DIInitialize();
     }

@@ -1,6 +1,7 @@
 archs
 attachdmg
 bindir
+blader
 bsky
 buildsystems
 cfstr
@@ -9,9 +10,9 @@ cfurlposix
 cmocka
 commitizen
 coveragerc
-coverallsapp
 cpack
 ctest
+cutoff
 dashcam
 dbuild
 dcmake
@@ -30,7 +31,6 @@ filevault
 foxundermoon
 fvdihl
 gcov
-ghidra
 gmock
 graphviz
 handoff
@@ -38,7 +38,6 @@ includedir
 iokit
 iwyu
 jinja
-jsonnet
 jsonschema
 lckd
 libattachdmg
@@ -78,7 +77,6 @@ sbclaude
 schemafile
 shellcheck
 shellformat
-snapcraft
 sparsebundle
 sparseimage
 statfs
@@ -97,7 +95,6 @@ venv
 volname
 werror
 wextra
-winget
 wiswa
 wiswa's
 yarnrc

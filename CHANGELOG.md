@@ -23,7 +23,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The vcpkg manifest lists `cmocka` only in a `tests` feature. Building the library requires no
   dependencies.
 - The vcpkg manifest documentation URL is now <https://tatsh.github.io/libattachdmg/>.
-
 - Renamed the project from `libtether` to `libattachdmg`. The library is now `libattachdmg.a`, and
   the header is now `libattachdmg.h`.
 - Renamed the C API. Compatibility aliases are not provided.

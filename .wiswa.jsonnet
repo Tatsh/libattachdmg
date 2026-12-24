@@ -3,8 +3,10 @@
   project_type: 'c',
   project_name: 'libattachdmg',
   version: '0.0.1',
-  security_policy_supported_versions: { '0.0.x': ':white_check_mark:' },
+  security_policy_supported_versions: { '0.1.x': ':white_check_mark:' },
   description: 'Programmatically attach a DMG without a hdiutil subprocess.',
+  // The Doxygen documentation is published to GitHub Pages, not Read the Docs.
+  documentation_uri: 'https://tatsh.github.io/libattachdmg/',
   keywords: ['dmg', 'disk image', 'diskarbitration', 'diskimages', 'hdiutil', 'macos'],
   want_main: false,
   // The tests are C/cmocka, not the Python suite Wiswa would scaffold. tests.yml is
@@ -19,8 +21,16 @@
       version_files+: ['include/libattachdmg.h'],
     },
   },
+  // Only the tests use cmocka.
   vcpkg+: {
-    dependencies+: ['cmocka'],
+    // The field is hidden because std.manifestJsonEx writes an empty array across two lines.
+    dependencies:: [],
+    features: {
+      tests: {
+        dependencies: ['cmocka'],
+        description: 'Build the mocked unit tests',
+      },
+    },
   },
   vscode+: {
     c_cpp+: {

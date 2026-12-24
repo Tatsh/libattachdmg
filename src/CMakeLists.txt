@@ -1,13 +1,6 @@
 # libattachdmg, the attach/detach library (always built).
 
 # ---------------------------------------------------------------------------
-# Required public frameworks. find_library locates these in the SDK.
-# ---------------------------------------------------------------------------
-find_library(CORE_FOUNDATION_FRAMEWORK CoreFoundation REQUIRED)
-find_library(DISK_ARBITRATION_FRAMEWORK DiskArbitration REQUIRED)
-find_library(IOKIT_FRAMEWORK IOKit REQUIRED)
-
-# ---------------------------------------------------------------------------
 # Private DiskImages.framework.
 #
 # Do not link against it. On current macOS the framework is in the dyld shared
@@ -29,17 +22,35 @@ add_library(attachdmg STATIC
     detach_dmg.c
     diskimages_private.c)
 
-# Public headers are in ../include.
-target_include_directories(attachdmg PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../include)
+target_include_directories(attachdmg PUBLIC
+    $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
+# Link frameworks by name. An absolute SDK path from find_library in the exported target breaks
+# consumers whose Xcode or SDK is installed elsewhere.
 target_link_libraries(attachdmg PUBLIC
-    ${CORE_FOUNDATION_FRAMEWORK}
-    ${DISK_ARBITRATION_FRAMEWORK}
-    ${IOKIT_FRAMEWORK})
+    "-framework CoreFoundation"
+    "-framework DiskArbitration"
+    "-framework IOKit")
 
-# Install the static library, its public header (from ../include), and the section 3 manpage.
-install(TARGETS attachdmg ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../include/libattachdmg.h
+install(TARGETS attachdmg EXPORT libattachdmg-targets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(FILES ${PROJECT_SOURCE_DIR}/include/libattachdmg.h
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../man/libattachdmg.h.3
+install(FILES ${PROJECT_SOURCE_DIR}/man/libattachdmg.h.3
     DESTINATION ${CMAKE_INSTALL_MANDIR}/man3)
+
+# find_package(libattachdmg CONFIG) provides the libattachdmg::attachdmg target.
+include(CMakePackageConfigHelpers)
+set(config_install_dir ${CMAKE_INSTALL_DATADIR}/libattachdmg)
+install(EXPORT libattachdmg-targets
+    NAMESPACE libattachdmg::
+    DESTINATION ${config_install_dir})
+configure_package_config_file(${PROJECT_SOURCE_DIR}/cmake/libattachdmg-config.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/libattachdmg-config.cmake
+    INSTALL_DESTINATION ${config_install_dir})
+write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/libattachdmg-config-version.cmake
+    COMPATIBILITY SameMinorVersion)
+install(FILES
+    ${CMAKE_CURRENT_BINARY_DIR}/libattachdmg-config.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/libattachdmg-config-version.cmake
+    DESTINATION ${config_install_dir})

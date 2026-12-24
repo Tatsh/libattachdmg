@@ -1,9 +1,14 @@
 {
-  "dependencies": [
-    "cmocka"
-  ],
   "description": "Programmatically attach a DMG without a hdiutil subprocess.",
-  "documentation": "https://libattachdmg.readthedocs.org",
+  "documentation": "https://tatsh.github.io/libattachdmg/",
+  "features": {
+    "tests": {
+      "dependencies": [
+        "cmocka"
+      ],
+      "description": "Build the mocked unit tests"
+    }
+  },
   "homepage": "https://tatsh.github.io/libattachdmg/",
   "license": "MIT",
   "maintainers": [

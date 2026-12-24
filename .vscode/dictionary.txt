@@ -35,13 +35,11 @@ gmock
 graphviz
 handoff
 includedir
-iokit
 iwyu
 jinja
 jsonschema
 lckd
 libattachdmg
-libattachdmg's
 libc
 libcmocka
 libera

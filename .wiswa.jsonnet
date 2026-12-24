@@ -2,7 +2,7 @@
   uses_user_defaults: true,
   project_type: 'c',
   project_name: 'libattachdmg',
-  version: '0.0.1',
+  version: '0.1.0',
   security_policy_supported_versions: { '0.1.x': ':white_check_mark:' },
   description: 'Programmatically attach a DMG without a hdiutil subprocess.',
   // The Doxygen documentation is published to GitHub Pages, not Read the Docs.

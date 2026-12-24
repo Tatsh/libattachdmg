@@ -20,7 +20,7 @@ extern "C" {
 #endif
 
 /** @brief libattachdmg version string (semver). */
-#define LIBATTACHDMG_VERSION "0.0.1"
+#define LIBATTACHDMG_VERSION "0.1.0"
 
 /**
  * @brief Options controlling how attach_dmg() mounts an image.
